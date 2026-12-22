@@ -3570,7 +3570,7 @@ const HELP={
  gym:{t:'내 종목·추천 바꾸기',l:['없는 종목 추가 : <b>운동 방법</b> 탭 → [내 종목 등록 +]','체크(☑) : 지금 하는 종목 표시','체크한 종목만 추천 : 설정 → ‘루틴에 체크한 종목만’ 켜기','무게를 안 올릴 종목 : 설정 → 종목별 세팅 → ‘유지’ 선택']},
  back:{t:'백업하기',l:['서버에 저장, 매일 자동 백업 (최근 7일치)','기록이 사라졌을 때 : 설정 → 데이터 관리 → [서버 백업에서 되살리기]','따로 보관할 때 : [백업 파일 내보내기]']},
  faq:{t:'자주 묻는 질문',l:['<b>새 화면이 안 보임</b> → 앱을 완전히 닫고 다시 열기','<b>휴대폰과 PC 기록이 다름</b> → 인터넷 연결 확인 후 새로고침','<b>탭 순서 변경</b> → 탭을 길게 눌러 이동 (설정에서 원복)']}};
-function renderHelp(){$('helpList').innerHTML=Object.values(HELP).map((h,i)=>{const g=h.o?'ol':'ul';return `<details class="hlp"${i?'':' open'}><summary>${i+1}. ${h.t}</summary><${g}>${h.l.map(x=>`<li>${x}</li>`).join('')}</${g}>${h.n?`<p class="muted">${h.n}</p>`:''}${h.i?`<p class="hit">아이콘 설명</p><div class="hic">${h.i.map(x=>`<span>${ic(x[0])}${x[1]}</span>`).join('')}</div>`:''}</details>`;}).join('');}
+function renderHelp(){$('helpList').innerHTML=Object.values(HELP).map((h,i)=>{const g=h.o?'ol':'ul';return `<details class="hlp"><summary>${i+1}. ${h.t}</summary><${g}>${h.l.map(x=>`<li>${x}</li>`).join('')}</${g}>${h.n?`<p class="muted">${h.n}</p>`:''}${h.i?`<p class="hit">아이콘 설명</p><div class="hic">${h.i.map(x=>`<span>${ic(x[0])}${x[1]}</span>`).join('')}</div>`:''}</details>`;}).join('');}
 renderHelp();
 
 /* 보이는 탭만 그림 (다른 탭은 그 탭을 열 때 그림) · 루틴 분석 결과(ANAREF·WKREF)는 운동 기록 탭도 써서 항상 계산 */
