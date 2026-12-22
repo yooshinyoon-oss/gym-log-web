@@ -3135,6 +3135,13 @@ function tuneWeek(FP,days,strMin,xu){const vm=n=>{const m=ssMus(n);return m?mBas
     k=0;while(P.smin>strMin&&P.items.length>1&&k++<20){const sc=x=>(x.adj&&x.adj.includes('추가')?0:x.ab==='b'?1:2)*1e4-(wv[vm(x.n)]||0);
       const c=[...P.items].sort((a,b)=>sc(a)-sc(b))[0];P.items.splice(P.items.indexOf(c),1);addV(c.n,-(c.tot?1:c.sets));(P.drop=P.drop||[]).push(c.n);rePair(P);planCost(P);}};
   TP.forEach(capT);
+  // 2-1) (나눠 주기용) 복근 날에는 복근 운동을 1종목 먼저 넣음 (다른 부위로 시간이 차기 전에)
+  TP.filter(P=>(P.tm||[]).includes('복근')&&!P.items.some(x=>vm(x.n)==='복근')).forEach(P=>{const fq={};
+    DB.workouts.filter(w=>!isCardio(w)&&w.date>=daysAgo(today(),55)&&w.muscle==='복근').forEach(w=>fq[w.name]=(fq[w.name]||0)+1);
+    const n=[...Object.entries(fq).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),...grecOf('복근')].find(n=>gymOk(n)&&vm(n)==='복근');if(!n)return;
+    for(const lim of [P.items.length,1]){while(P.items.length>lim){const c=P.items[P.items.length-1];P.items.pop();addV(c.n,-(c.tot?1:c.sets));}
+      for(const sets of [...new Set([capS(n),2])]){const x={n,sets,s0:0,tot:false,rec:!DB.workouts.some(w=>w.name===n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj:'복근 추가'};
+        P.items.push(x);addV(n,sets);rePair(P);if(P.smin<=strMin)return;P.items.splice(P.items.indexOf(x),1);addV(n,-sets);rePair(P);}}});
   // 3) 모자란 부위 채우기: 필요량(10 − 이번 주 세트) → 나눠 담기 → 짝 다시 짓기 → 남는 시간으로 반복
   //    부위 순서: (밀기:당기기 1.3:1 넘으면 당기기 먼저) → 할 수 있는 날이 적은 부위 → 부족이 큰 부위
   //    한 번에 1세트씩: ① 이미 있는 종목 +1세트(최대 3) ② 안 되면 종목 추가(분할 날 우선 → 여유 큰 날, 하루 같은 부위 최대 3종목)
@@ -3186,6 +3193,26 @@ function tuneWeek(FP,days,strMin,xu){const vm=n=>{const m=ssMus(n);return m?mBas
     const c=[...TP].reverse().flatMap(P=>P.items.filter(x=>!x.tot&&PUSH.includes(vm(x.n))&&x.sets>2&&(wv[vm(x.n)]||0)-1>=VLO).map(x=>({P,x})))
       .sort((a,b)=>(wv[vm(b.x.n)]||0)-(wv[vm(a.x.n)]||0))[0];
     if(!c)break;bump(c.P,c.x,-1,keepAdd(c.x,'밀기↓'));}
+  // 5) (나눠 주기용) 남는 근력 시간 채우기: 종목 추가(같은 부위 4→5종목) → 세트 +1 → 종목당 4세트까지
+  //    지키는 것: 근력 목표 시간 안 · 부위당 주 20세트 이하 · 회복 일수 · 밀기:당기기 1.3:1(다른 방법이 없을 때만 넘김)
+  {TP.forEach(rePair);const TAG='시간↑',core=n=>n.replace(/^Assisted\s+/i,'').toLowerCase(),cnt=(P,m)=>P.items.filter(x=>vm(x.n)===m).length;
+    const okV=(n,m,ds,rx)=>(wv[m]||0)+ds<=hiOf(m)&&(!secOf(n)||secOf(n)===m||(wv[secOf(n)]||0)+ds*SEC_W<=hiOf(secOf(n)))&&(rx||!PUSH.includes(m)||sumV(PUSH)+ds<=PR*sumV(PULL));
+    const own=P=>P.tm||[],musOf=P=>{const o=own(P),r=MUSCLES.filter(m=>m!=='유산소'&&(m==='복근'||o.includes(m)||!recBlocked(m,P.d,use)));
+      return r.sort((a,b)=>(o.includes(b)?1:0)-(o.includes(a)?1:0)||(wv[a]||0)-(wv[b]||0));};
+    const addEx=(P,m,mx,rx)=>{if(cnt(P,m)>=mx)return false;const have=new Set(P.items.map(x=>core(x.n))),fq={};
+      DB.workouts.filter(w=>!isCardio(w)&&w.date>=from&&w.muscle===m).forEach(w=>fq[w.name]=(fq[w.name]||0)+1);
+      const n=[...Object.entries(fq).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),...grecOf(m)].find(n=>okV(n,m,2,rx)&&gymOk(n)&&vm(n)===m&&!have.has(core(n))&&!(P.cut||[]).includes(n)&&!(P.drop||[]).includes(n));if(!n)return false;
+      for(const sets of [...new Set([capS(n),2])]){if(!okV(n,m,sets,rx))continue;
+        const x={n,sets,s0:0,tot:false,rec:!done.has(n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj:TAG+' 추가'};
+        P.items.push(x);addV(n,sets);rePair(P);if(P.smin<=strMin){(use[P.d]=use[P.d]||new Set()).add(m);return true;}
+        P.items.splice(P.items.indexOf(x),1);addV(n,-sets);rePair(P);}
+      return false;};
+    const addSet=(P,up,rx)=>{for(const x of P.items.filter(x=>!x.tot&&x.sets<capS(x.n)+up&&okV(x.n,vm(x.n),1,rx)).sort((a,b)=>a.sets-b.sets||(wv[vm(a.n)]||0)-(wv[vm(b.n)]||0))){
+        const pa=x.adj;bump(P,x,1,keepAdd(x,TAG));rePair(P);if(P.smin<=strMin)return true;bump(P,x,-1);x.adj=pa;rePair(P);}
+      return false;};
+    const ST=[P=>musOf(P).some(m=>addEx(P,m,m==='복근'?1:4,false)),P=>addSet(P,0,false),P=>musOf(P).some(m=>addEx(P,m,m==='복근'?2:5,false)),P=>addSet(P,1,false),
+      P=>musOf(P).some(m=>addEx(P,m,m==='복근'?2:5,true)),P=>addSet(P,1,true)];
+    for(const f of ST)for(let k=0,go=true;go&&k<40;k++){go=false;[...TP].sort((a,b)=>a.smin-b.smin).forEach(P=>{if(P.smin<strMin&&f(P))go=true;});}}
   TP.forEach(rePair);TP.forEach(capT); // 마지막으로 한 번 더 상한 확인
   // 그래도 10세트 못 채운 부위: 이유
   const why={};MUSCLES.filter(m=>!['복근','유산소'].includes(m)&&Math.round(wv[m]||0)<VLO).forEach(m=>{why[m]=!TP.length?'남은 날 없음':!daysFor(m).length?'회복 일수':'시간 부족';});
@@ -3348,7 +3375,7 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
     if(op){days=nd;sl=B1.sl;recDay=B1.recDay;planTi=B1.planTi;cur=B1.c;h+='<div class="nwk">';runDays();h+='</div>';}}
   const PS=Object.values(WKP).filter(P=>!P.recov),tE=PS.reduce((a,P)=>a+P.est,0),tB=PS.reduce((a,P)=>a+P.base,0);
   const li=x=>`<li>${x}</li>`,ul=x=>`<ul style="margin:2px 0 6px;padding-left:18px">${x}</ul>`;
-  const goal=`<div class="muted" style="margin:-6px 0 8px;line-height:1.6">${ul(li(`방식 : ${M.types.length}분할(${M.types.length===3&&['가슴','등','하체'].every(m=>M.types.some(t=>t[0]===m))?'밀기/당기기/하체':M.types.map(t=>t.filter(m=>m!=='복근').join('·')).join(' / ')})`)+li(`주별 : ${nWk}일, 부위당 2회↑, ${VLO}세트↑`)+li(`일별 : 근력 ${T.str}분(${ss?'3+3':'3'}종목), 유산소 ${T.car}분`)+li('밀기 : 당기기 = 1.3 이하 : 1'))}</div>`;
+  const goal=`<div class="muted" style="margin:-6px 0 8px;line-height:1.6">${ul(li(`방식 : ${M.types.length}분할(${M.types.length===3&&['가슴','등','하체'].every(m=>M.types.some(t=>t[0]===m))?'밀기/당기기/하체':M.types.map(t=>t.filter(m=>m!=='복근').join('·')).join(' / ')})`)+li(`주별 : ${nWk}일, 부위당 2회↑, ${VLO}세트↑`)+li(`일별 : 근력 ${T.str}분, 유산소 ${T.car}분`)+li('밀기 : 당기기 = 1.3 이하 : 1'))}</div>`;
   el.innerHTML=goal+h;if(/^r:/.test(editG||'')||/^r:/.test(actG||''))wireEdit(); // 끝난 날 줄을 고치는 중이면 입력칸 연결
   renderPat();} // 2주 패턴의 오늘·남은 평일 칸은 이 계획(WKP)을 씀
 function loadPlan(d,ti){const M=splitModel();ti=ti==='R'?'R':+ti;const P=WKP[d]||(ti==='R'?null:dayPlan(M,ti,strGoal(d),carGoal(d),analyze(4),d));if(!P)return;
