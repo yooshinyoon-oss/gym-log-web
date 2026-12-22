@@ -3527,7 +3527,7 @@ initLog();initInbody();initSettings();$('wDate').onchange=()=>{selG=null;editId=
 </script>
 <script>
 /* ===== 나눠 주기용 웹앱: 설치 안내 · 첫 설정 · 백업 알림 (기록은 이 기기에만 저장) ===== */
-const WEB_UA=navigator.userAgent,WEB_IOS=/iPhone|iPad|iPod/.test(WEB_UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),WEB_AND=/Android/.test(WEB_UA);
+const WEB_UA=navigator.userAgent,WEB_IOS=/iPhone|iPad|iPod/.test(WEB_UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),WEB_AND=/Android/.test(WEB_UA),WEB_SAM=/SamsungBrowser/i.test(WEB_UA);
 const WEB_INAPP=/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|Line\//i.test(WEB_UA);
 const WEB_APP=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const WEB_DAY=864e5,WEB_BK_DAYS=14;
@@ -3555,10 +3555,10 @@ async function webInstall(){if(!webPrompt)return;webPrompt.prompt();const r=awai
 function webTop(){let el=$('webTop');if(!el){el=document.createElement('div');el.id='webTop';$('log').prepend(el);}
   const card=(t,b)=>`<div class="card wtop"><h2>${t}</h2>${b}</div>`,opt=(a,s)=>a.map(([v,l])=>`<option value="${v}"${v==s?' selected':''}>${l}</option>`).join('');
   if(WEB_INAPP&&!WEB_APP()){const go=/KAKAOTALK/i.test(WEB_UA)?`<div class="row"><button class="btn" onclick="location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)">브라우저로 열기</button></div>`:'';
-    el.innerHTML=card('브라우저에서 열어 주세요',`<p>지금은 다른 앱 안에서 열린 화면이라 기록이 남지 않을 수 있어요. ${WEB_IOS?'Safari':'Chrome'}에서 이 주소를 열어 주세요.</p>${go}`);return;}
+    el.innerHTML=card('브라우저에서 열어 주세요',`<p>지금은 다른 앱 안에서 열린 화면이라 기록이 남지 않을 수 있어요. ${WEB_IOS?'Safari':'삼성 인터넷이나 Chrome'}에서 이 주소를 열어 주세요.</p>${go}`);return;}
   if((WEB_IOS||WEB_AND)&&!WEB_APP()&&!LS('gymlog.inst')){
     el.innerHTML=card('홈 화면에 추가',WEB_IOS?`<p>기록하기 <b>전에</b> 먼저 추가해 주세요. 지금 이 화면에 적은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><ol><li>Safari의 공유 버튼(네모에 위쪽 화살표) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol><div class="row"><button class="btn sec" onclick="webLater('gymlog.inst')">추가하지 않고 쓰기</button></div>`
-      :`<p>앱처럼 쓰려면 홈 화면에 추가해 주세요.</p>${webPrompt?'':'<ol><li>Chrome 오른쪽 위 메뉴(⋮) 누르기</li><li>‘홈 화면에 추가’ 누르기</li></ol>'}<div class="row">${webPrompt?'<button class="btn" onclick="webInstall()">홈 화면에 추가</button>':''}<button class="btn sec" onclick="webLater('gymlog.inst')">나중에</button></div>`);return;}
+      :`<p>홈 화면에 추가하고, 앞으로는 그 아이콘으로만 열어 주세요. 다른 브라우저로 열면 기록이 보이지 않아요.</p>${webPrompt?'':WEB_SAM?'<ol><li>오른쪽 아래 메뉴(≡) 누르기</li><li>‘현재 페이지 추가’ → ‘홈 화면’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol>':'<ol><li>오른쪽 위 메뉴(⋮) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol>'}<div class="row">${webPrompt?'<button class="btn" onclick="webInstall()">홈 화면에 추가</button>':''}<button class="btn sec" onclick="webLater('gymlog.inst')">나중에</button></div>`);return;}
   if(!LS('gymlog.setup')&&!DB.workouts.length){const s=DB.settings;
     el.innerHTML=card('처음 설정',`<p>루틴 추천에 쓰여요. 나중에 설정 탭에서 바꿀 수 있어요.</p><div class="wsg"><span>목표</span><select id="wsGoal">${opt([['muscle','근비대'],['fat','체지방'],['strength','근력'],['health','건강']],s.goal)}</select><span>주당 운동일</span><select id="wsDays">${opt([1,2,3,4,5,6,7].map(n=>[n,n+'일']),s.days||3)}</select><span>근력 운동 시간</span><select id="wsMin">${opt([20,25,30,35,40,45,50,60].map(n=>[n,n+'분']),tGoals().str)}</select></div><p class="muted">기록은 이 기기에만 저장돼요. 다른 사람은 볼 수 없어요.</p><div class="row"><button class="btn" onclick="webSetup()">시작하기</button></div>`);return;}
   if(DB.workouts.length){let b=LS('gymlog.bk'),f=LS('gymlog.bk0');if(!f){f=Date.now();LS('gymlog.bk0',f);}const days=Math.floor((Date.now()-(b||f))/WEB_DAY),snz=LS('gymlog.bkz')||0;
