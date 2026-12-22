@@ -634,7 +634,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .hlp{border-top:1px solid var(--line)}.hlp:first-child{border-top:none}
   .hlp summary{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}.hlp summary::-webkit-details-marker{display:none}
   .hlp summary::after{content:'▾';margin-left:auto;color:var(--sub);font-weight:400;transform:rotate(-90deg);transition:transform .15s}.hlp[open] summary::after{transform:none}
-  .hlp ol,.hlp ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.7}.hlp p{margin:-4px 0 12px;font-size:12.5px;line-height:1.6}.hic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-bottom:14px;font-size:13px}@media(min-width:700px){.hic{grid-template-columns:repeat(4,minmax(0,1fr))}}.hic span{display:flex;align-items:center;gap:8px;min-width:0}.hic i{flex:none;width:20px;text-align:center;font-style:normal;font-size:16px;line-height:20px}.hic svg{flex:none;color:var(--link)}.hib,.hbt{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;border:1px solid var(--line2);border-radius:6px;background:var(--bg);line-height:1.2;position:relative;top:-1px}.hib{padding:2px 3px;margin:0 2px 0 4px;color:var(--link)}.hbt{padding:2px 7px;margin:0 1px;font-size:12.5px;font-weight:600}.hib .ic,.hbt .ic{width:15px;height:15px;top:0}.hlp li::marker{color:var(--sub)}
+  .hlp ol,.hlp ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.7}.hlp p{margin:-4px 0 12px;font-size:12.5px;line-height:1.6}.hlp p.hst{margin:0 0 4px;font-size:13.5px;font-weight:600}.hic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-bottom:14px;font-size:13px}@media(min-width:700px){.hic{grid-template-columns:repeat(4,minmax(0,1fr))}}.hic span{display:flex;align-items:center;gap:8px;min-width:0}.hic i{flex:none;width:20px;text-align:center;font-style:normal;font-size:16px;line-height:20px}.hic svg{flex:none;color:var(--link)}.hib,.hbt{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;border:1px solid var(--line2);border-radius:6px;background:var(--bg);line-height:1.2;position:relative;top:-1px}.hib{padding:2px 3px;margin:0 2px 0 4px;color:var(--link)}.hbt{padding:2px 7px;margin:0 1px;font-size:12.5px;font-weight:600}.hib .ic,.hbt .ic{width:15px;height:15px;top:0}.hlp li::marker{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -3558,11 +3558,12 @@ function restoreDraft(){const x=LS('gymlog.draft');if(!x||!((x.L||[]).length||(x
   showDraftNote();}
 ['lines'].forEach(b=>{const el=$(b);if(!el)return;el.addEventListener('input',()=>{saveDraft();if(SESS){SESS.last=Date.now();LS('gymlog.sess',SESS);}});el.addEventListener('change',saveDraft);el.addEventListener('click',e=>{if(e.target.closest('.del'))saveDraft();});});
 
-/* ===== 사용 가이드 ===== t=제목, o=번호 순서, l=줄 목록, n=맨 밑 주석 · 글 안의 {edit}=아이콘, [글자]=버튼 모양 (버튼 이름이 바뀌면 여기도 고치기) */
+/* ===== 사용 가이드 ===== t=제목, o=번호 순서, l=줄 목록, n=맨 밑 주석, s=[작은 제목, 줄 목록] · 글 안의 {edit}=아이콘, [글자]=버튼 모양 (버튼 이름이 바뀌면 여기도 고치기) */
 let HICO=[['plus','추가'],['minus','세트 지우기'],['edit','수정'],['del','삭제'],['save','저장'],['x','취소 (저장 안 함)'],['copy','그날 기록 복사'],['paste','다른 날 기록 붙여넣기'],['clock','휴식 타이머 시작'],['bell','알람 방식 변경'],['box','완료 체크'],['bolt','슈퍼세트 짝'],['up','위로 이동'],['close','닫기 (접기)'],['cal','날짜 선택'],['book','운동 방법 보기'],['camera','사진 등록'],['🏆','최고 기록']]; // 맨 위 '아이콘 설명' [아이콘, 뜻] · 두 개씩 짝 (휴대폰 2칸, PC 4칸)
 const HELP={
  start:{t:'처음 시작하기',o:1,l:['<b>설정</b> 탭 → 목표 설정의 수정({edit}) 누름','목표 · 운동일 · 목표시간(근력) · 유산소 목표 선택','저장({save}) 누름 → 루틴 추천에 바로 반영']},
- plan:{t:'추천 루틴 쓰기',o:1,l:['<b>루틴 분석</b> 탭 → 아래쪽 이번 주 루틴 확인','원하는 날의 [기록으로] 누름 → 운동 기록에 종목 자동 입력','안 할 종목은 삭제({del}) 누름, 운동하면서 세트마다 완료({box}) 체크','쉬는 날은 [휴식] 누름 → 그날 운동은 뒤의 빈 날로 이동'],n:'※ 추천 루틴을 쓰지 않고 직접 기록도 가능 (3. 운동 기록하기 참고)'},
+ plan:{t:'추천 루틴 쓰기',o:1,l:['<b>루틴 분석</b> 탭 → 아래쪽 이번 주 루틴 확인','원하는 날의 [기록으로] 누름 → 운동 기록에 종목 자동 입력','안 할 종목은 삭제({del}) 누름, 운동하면서 세트마다 완료({box}) 체크','쉬는 날은 [휴식] 누름 → 그날 운동은 뒤의 빈 날로 이동'],n:'※ 추천 루틴을 쓰지 않고 직접 기록도 가능 (3. 운동 기록하기 참고)',
+  s:['추천 원리',['<b>시간</b> : 근력 목표 시간을 넘지 않게 종목과 세트를 채움','<b>양</b> : 부위마다 일주일에 10~20세트','<b>회복</b> : 같은 부위는 회복 일수만큼 쉰 뒤 다시 추천','<b>균형</b> : 밀기와 당기기를 1.3 : 1 이하로 맞춤 (시간을 채우느라 조금 넘을 수 있음)','<b>증량</b> : 회수를 먼저 늘리고, 목표 회수를 여러 번 채우면 무게를 올림','<b>점검</b> : 최근 3주(또는 5회) 1RM · 볼륨으로 성장 · 정체 · 퇴보 판단']]},
  log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> 탭에서 운동명 입력 또는 ▼로 선택 (지난 기록 자동 입력)','무게 · 회수 · 세트 확인, 다르면 수정','한 세트 끝날 때마다 완료({box}) 체크','[모두 저장] 누름 (체크했으면 <b>체크한 세트만</b> 저장)','운동 시간도 재려면 [{play}운동 시작] → [{stop}운동 종료] (저장까지 한 번에)']},
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> 탭 → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
  rest:{t:'휴식 타이머',l:['세트 완료({box}) 체크 → 휴식 시간 자동 시작','직접 시작 : 화면 아래 시계({clock}) 누름','시간 조절 : [−15] [+15] 누름','알람 방식 : 종({bell}) 누름 → 소리 · 진동({vib}) · 끔({belloff}) 전환','타이머 끄기 : 정지({stop}) 누름','휴대폰 화면이 꺼지면 소리가 안 날 수 있음']},
@@ -3571,7 +3572,7 @@ const HELP={
  back:{t:'백업하기',l:['서버에 저장, 매일 자동 백업 (최근 7일치)','기록이 사라졌을 때 : 설정 → 데이터 관리 → [서버 백업에서 되살리기] 누름','따로 보관할 때 : [백업 파일 내보내기] 누름']},
  faq:{t:'자주 묻는 질문',l:['<b>새 화면이 안 보임</b> → 앱을 완전히 닫고 다시 열기','<b>휴대폰과 PC 기록이 다름</b> → 인터넷 연결 확인 후 새로고침','<b>탭 순서 변경</b> → 탭을 길게 눌러 이동 (설정에서 원복)']}};
 const hTx=x=>x.replace(/\[([^\]]+)\]/g,'<span class="hbt">$1</span>').replace(/\(?\{(\w+)\}\)?/g,(m,k)=>m[0]==='('?`<span class="hib">${ic(k)}</span>`:ic(k));
-function renderHelp(){$('helpList').innerHTML=`<details class="hlp"><summary>아이콘 설명</summary><div class="hic">${HICO.map(x=>`<span>${IC[x[0]]?ic(x[0]):`<i>${x[0]}</i>`}${x[1]}</span>`).join('')}</div></details>`+Object.values(HELP).map((h,i)=>{const g=h.o?'ol':'ul';return `<details class="hlp"><summary>${i+1}. ${h.t}</summary><${g}>${h.l.map(x=>`<li>${hTx(x)}</li>`).join('')}</${g}>${h.n?`<p class="muted">${h.n}</p>`:''}</details>`;}).join('');}
+function renderHelp(){$('helpList').innerHTML=`<details class="hlp"><summary>아이콘 설명</summary><div class="hic">${HICO.map(x=>`<span>${IC[x[0]]?ic(x[0]):`<i>${x[0]}</i>`}${x[1]}</span>`).join('')}</div></details>`+Object.values(HELP).map((h,i)=>{const g=h.o?'ol':'ul';return `<details class="hlp"><summary>${i+1}. ${h.t}</summary><${g}>${h.l.map(x=>`<li>${hTx(x)}</li>`).join('')}</${g}>${h.n?`<p class="muted">${h.n}</p>`:''}${h.s?`<p class="hst">${h.s[0]}</p><ul>${h.s[1].map(x=>`<li>${hTx(x)}</li>`).join('')}</ul>`:''}</details>`;}).join('');}
 renderHelp();
 
 /* 보이는 탭만 그림 (다른 탭은 그 탭을 열 때 그림) · 루틴 분석 결과(ANAREF·WKREF)는 운동 기록 탭도 써서 항상 계산 */
