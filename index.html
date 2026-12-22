@@ -22,6 +22,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
 /* 날짜 칸: 글꼴이 넓은 휴대폰에서 괄호가 잘리지 않게 */
 @media (min-width:340px){#log .dtop .dpick .dtx{width:86px;padding-left:4px}}
+.wtop .wsg [hidden]{display:none}
 .wtop h2{margin:0 0 6px}.wtop p{margin:0 0 8px;font-size:13.5px;line-height:1.55}.wtop ol{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.7}
 .wtop .row{margin:0;gap:8px}.wtop .wsg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;font-size:13.5px;margin:0 0 10px}
 </style>
@@ -3553,8 +3554,12 @@ importData=async function(inp){const f=inp.files&&inp.files[0];inp.value='';if(!
   if((DB.workouts.length||DB.inbody.length)&&!await ask(`지금 기록 ${DB.workouts.length}건이 백업 파일의 ${d.workouts.length}건으로 바뀌어요. 계속할까요?`,'불러오기','취소'))return;
   const E=EMPTY();DB={workouts:d.workouts,inbody:Array.isArray(d.inbody)?d.inbody:[],targets:d.targets||{},settings:Object.assign(E.settings,d.settings||{})};
   migrateNames(DB);save();LS('gymlog.setup',1);LS('gymlog.bk',Date.now());initSettings();loadTargets();refreshExList();render();webTop();toast('불러옴');};
-function webSetup(){const g=$('wsGoal').value,d=+$('wsDays').value,m=+$('wsMin').value;
-  DB.settings=Object.assign({},DB.settings,{goal:g,days:d,strMin:m});LS('gymlog.setup',1);save();initSettings();loadTargets();render();webTop();toast('설정 저장됨 · 설정 탭에서 언제든 변경');}
+/* 처음 설정의 유산소: 종목별 가벼운 시작 값 (설정의 '유산소 목표'에서 바꿈) */
+const WEB_CAR={Walking:['걷기',5,'km/h'],Running:['러닝',8,'km/h'],'Indoor Cycling':['자전거',5,'레벨']};
+function webSum(){const m=+$('wsMin').value,c=+$('wsCar').value;$('wsKindL').hidden=$('wsKind').hidden=!c;
+  $('wsSum').textContent=`하루 약 ${m+c+5}분 (근력 ${m}${c?` + 유산소 ${c}`:''} + 준비 5)`;}
+function webSetup(){const g=$('wsGoal').value,d=+$('wsDays').value,m=+$('wsMin').value,c=+$('wsCar').value,n=$('wsKind').value,k=WEB_CAR[n];
+  DB.settings=Object.assign({},DB.settings,{goal:g,days:d,strMin:m,cardio:c?[{n,min:c,v:k[1],u:k[2],pre:0}]:[],carMin:c});LS('gymlog.setup',1);save();initSettings();loadTargets();render();webTop();toast('설정 저장됨 · 설정 탭에서 언제든 변경');}
 function webLater(k){LS(k,1);webTop();}
 async function webInstall(){if(!webPrompt)return;webPrompt.prompt();const r=await webPrompt.userChoice;webPrompt=null;if(r&&r.outcome==='accepted'&&LS('gymlog.inst')!=='done')LS('gymlog.inst','wait');webTop();}
 /* 홈 화면 추가 상태(gymlog.inst): 없음=안내, wait=설치 창을 연 뒤(끝났는지 아직 모름), done=설치됨, 1=나중에 */
@@ -3574,7 +3579,7 @@ function webTop(){let el=$('webTop');if(!el){el=document.createElement('div');el
   if(WEB_IOS&&!WEB_APP()&&!st){
     el.innerHTML=card('홈 화면에 추가',`<p>기록하기 <b>전에</b> 먼저 추가해 주세요. 지금 이 화면에 적은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><ol><li>Safari의 공유 버튼(네모에 위쪽 화살표) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol><div class="row"><button class="btn sec" onclick="webLater('gymlog.inst')">추가하지 않고 쓰기</button></div>`);return;}
   if(!LS('gymlog.setup')&&!DB.workouts.length){const s=DB.settings;
-    el.innerHTML=card('처음 설정',`<p>루틴 추천에 쓰여요. 나중에 설정 탭에서 바꿀 수 있어요.</p><div class="wsg"><span>목표</span><select id="wsGoal">${opt([['muscle','근비대'],['fat','체지방'],['strength','근력'],['health','건강']],s.goal)}</select><span>주당 운동일</span><select id="wsDays">${opt([1,2,3,4,5,6,7].map(n=>[n,n+'일']),s.days||3)}</select><span>근력 운동 시간</span><select id="wsMin">${opt([20,25,30,35,40,45,50,60].map(n=>[n,n+'분']),tGoals().str)}</select></div><p class="muted">기록은 이 기기에만 저장돼요. 다른 사람은 볼 수 없어요.</p><div class="row"><button class="btn" onclick="webSetup()">시작하기</button></div>`);return;}
+    el.innerHTML=card('처음 설정',`<p>루틴 추천에 쓰여요. 나중에 설정 탭에서 바꿀 수 있어요.</p><div class="wsg"><span>목표</span><select id="wsGoal">${opt([['muscle','근비대'],['fat','체지방'],['strength','근력'],['health','건강']],s.goal)}</select><span>주당 운동일</span><select id="wsDays">${opt([1,2,3,4,5,6,7].map(n=>[n,n+'일']),s.days||3)}</select><span>근력 운동 시간</span><select id="wsMin" onchange="webSum()">${opt([20,25,30,35,40,45,50,60].map(n=>[n,n+'분']),tGoals().str)}</select><span>유산소 시간</span><select id="wsCar" onchange="webSum()">${opt([[0,'안 함'],...[10,15,20,30,40].map(n=>[n,n+'분'])],20)}</select><span id="wsKindL">유산소 종목</span><select id="wsKind">${opt(Object.keys(WEB_CAR).map(n=>[n,WEB_CAR[n][0]]),'Walking')}</select></div><p id="wsSum" style="font-weight:600"></p><p class="muted">기록은 이 기기에만 저장돼요. 다른 사람은 볼 수 없어요.</p><div class="row"><button class="btn" onclick="webSetup()">시작하기</button></div>`);webSum();return;}
   if(DB.workouts.length){let b=LS('gymlog.bk'),f=LS('gymlog.bk0');if(!f){f=Date.now();LS('gymlog.bk0',f);}const days=Math.floor((Date.now()-(b||f))/WEB_DAY),snz=LS('gymlog.bkz')||0;
     if(days>=WEB_BK_DAYS&&Date.now()>snz){el.innerHTML=card('백업할 때가 됐어요',`<p>${b?`마지막 백업 ${days}일 전`:'아직 백업한 적이 없어요'}. 휴대폰을 바꾸거나 브라우저 데이터를 지우면 기록이 사라져요.</p><div class="row"><button class="btn" onclick="exportData()">백업 파일 받기</button><button class="btn sec" onclick="LS('gymlog.bkz',Date.now()+3*WEB_DAY);webTop()">3일 뒤에</button></div>`);return;}}
   el.innerHTML='';}
