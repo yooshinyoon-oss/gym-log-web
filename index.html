@@ -631,6 +631,10 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     .ln input::placeholder{font-size:12px}
     .lhdr-m .hl,.lhdr-m .hmp{padding-left:0}
   }
+  .hlp{border-top:1px solid var(--line)}.hlp:first-child{border-top:none}
+  .hlp summary{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}.hlp summary::-webkit-details-marker{display:none}
+  .hlp summary::after{content:'▾';margin-left:auto;color:var(--sub);font-weight:400;transform:rotate(-90deg);transition:transform .15s}.hlp[open] summary::after{transform:none}
+  .hlp ol,.hlp ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.7}.hlp li::marker{color:var(--sub)}
 </style>
 </head>
 <body>
@@ -644,6 +648,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   <button data-t="guide">운동 방법</button>
   <button data-t="body">인바디</button>
   <button data-t="set">설정</button>
+  <button data-t="help">가이드</button>
 </nav>
 <main>
 
@@ -792,6 +797,11 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
       <button class="btn sec" style="color:var(--bad)" onclick="resetAll()">전체 초기화</button>
     </div>
   </div>
+</section>
+
+<!-- ⑥ 사용 가이드 -->
+<section id="help">
+  <div class="card"><h2>사용 가이드 <span class="muted">제목을 누르면 펼쳐져요</span></h2><div id="helpList"></div></div>
 </section>
 </main>
 
@@ -1041,24 +1051,24 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
   b.classList.add('on');$(b.dataset.t).classList.add('on');selG=null;editId=null;actId=null;render();
 });
-/* 탭 순서: 길게 눌러(0.45초) 끌어서 옮기기 · 설정 탭은 맨 끝 고정 · DB.settings.tabOrder에 저장(기기 간 동기화) */
-const TAB_DEF=['log','hist','ana','guide','body'];
+/* 탭 순서: 길게 눌러(0.45초) 끌어서 옮기기 · 설정·가이드 탭은 맨 끝 고정 · DB.settings.tabOrder에 저장(기기 간 동기화) */
+const TAB_DEF=['log','hist','ana','guide','body'],TAB_FIX=['set','help'];
 function applyTabs(){const nav=document.querySelector('nav');if(!nav||nav.classList.contains('tdrag'))return;
-  const want=[...((DB.settings||{}).tabOrder||[]).filter(t=>TAB_DEF.includes(t)),...TAB_DEF].filter((t,i,a)=>a.indexOf(t)===i).concat('set');
+  const want=[...((DB.settings||{}).tabOrder||[]).filter(t=>TAB_DEF.includes(t)),...TAB_DEF].filter((t,i,a)=>a.indexOf(t)===i).concat(TAB_FIX);
   const cur=[...nav.children].map(b=>b.dataset.t);if(cur.join()===want.join())return;
   want.forEach(t=>nav.appendChild(nav.querySelector(`button[data-t="${t}"]`)));}
 function resetTabs(){const S=Object.assign({},DB.settings);delete S.tabOrder;DB.settings=S;save();applyTabs();toast('탭 순서 기본으로 복원');}
 (function(){const nav=document.querySelector('nav');let tm=null,drag=null,sx=0,sy=0,lx=0,eat=false,iv=null;
-  const btnAt=x=>[...nav.children].find(b=>b!==drag&&b.dataset.t!=='set'&&(()=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right;})());
+  const btnAt=x=>[...nav.children].find(b=>b!==drag&&!TAB_FIX.includes(b.dataset.t)&&(()=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right;})());
   const place=()=>{if(!drag)return;const b=btnAt(lx);if(!b)return;const r=b.getBoundingClientRect(),bs=[...nav.children];
     if(lx<r.left+r.width/2){if(drag.nextElementSibling!==b)nav.insertBefore(drag,b);}else if(b.nextElementSibling!==drag)nav.insertBefore(drag,b.nextElementSibling);};
   const start=b=>{drag=b;eat=true;nav.classList.add('tdrag');b.classList.add('drg');try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}
     iv=setInterval(()=>{const r=nav.getBoundingClientRect();if(lx<r.left+36)nav.scrollLeft-=8;else if(lx>r.right-36)nav.scrollLeft+=8;else return;place();},30);};
   const end=()=>{clearTimeout(tm);tm=null;if(!drag)return;clearInterval(iv);drag.classList.remove('drg');nav.classList.remove('tdrag');drag=null;
-    const o=[...nav.children].map(b=>b.dataset.t).filter(t=>t!=='set');
+    const o=[...nav.children].map(b=>b.dataset.t).filter(t=>!TAB_FIX.includes(t));
     if(o.join()!==((DB.settings||{}).tabOrder||TAB_DEF).join()){DB.settings=Object.assign({},DB.settings,{tabOrder:o});save();toast('탭 순서 저장됨');}
     setTimeout(()=>eat=false,350);};
-  const down=(e,x,y)=>{const b=e.target.closest('nav button');if(!b||b.dataset.t==='set')return;sx=lx=x;sy=y;clearTimeout(tm);tm=setTimeout(()=>start(b),450);};
+  const down=(e,x,y)=>{const b=e.target.closest('nav button');if(!b||TAB_FIX.includes(b.dataset.t))return;sx=lx=x;sy=y;clearTimeout(tm);tm=setTimeout(()=>start(b),450);};
   const move=(x,y)=>{lx=x;if(tm&&!drag&&Math.hypot(x-sx,y-sy)>8){clearTimeout(tm);tm=null;}if(drag)place();};
   nav.addEventListener('touchstart',e=>{if(e.touches.length===1)down(e,e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
   nav.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY);if(drag)e.preventDefault();},{passive:false});
@@ -3548,6 +3558,20 @@ function restoreDraft(){const x=LS('gymlog.draft');if(!x||!((x.L||[]).length||(x
   showDraftNote();}
 ['lines'].forEach(b=>{const el=$(b);if(!el)return;el.addEventListener('input',()=>{saveDraft();if(SESS){SESS.last=Date.now();LS('gymlog.sess',SESS);}});el.addEventListener('change',saveDraft);el.addEventListener('click',e=>{if(e.target.closest('.del'))saveDraft();});});
 
+/* ===== 사용 가이드 ===== t=제목, o=번호 순서, l=줄 목록 (버튼 이름이 바뀌면 여기도 고치기) */
+const HELP={
+ start:{t:'처음 시작하기',o:1,l:['<b>설정</b> 탭 → 목표 설정의 연필을 눌러요.','목표, 운동일, 목표시간(근력), 유산소 목표를 골라요.','저장 아이콘을 누르면 루틴 추천에 바로 반영돼요.']},
+ log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> 탭의 운동명 칸에 이름을 쓰거나 ▼를 눌러 골라요. 전에 한 종목이면 지난 기록이 자동으로 채워져요.','무게·회수·세트를 확인하고 다르면 고쳐요.','한 세트를 끝낼 때마다 완료 칸을 체크해요.','[모두 저장]을 눌러요. 체크를 했으면 <b>체크한 세트만</b> 저장돼요.','운동 시간도 재려면 [운동 시작]으로 시작하고 [운동 종료]로 끝내요. 저장까지 한 번에 돼요.']},
+ plan:{t:'추천 루틴 쓰기',o:1,l:['<b>루틴 분석</b> 탭에서 아래로 내리면 이번 주 루틴이 있어요.','하고 싶은 날의 [기록으로]를 누르면 그날 종목이 운동 기록에 채워져요.','하기 싫은 종목은 지우고, 운동 후 세트를 체크해요.','쉬는 날은 [휴식]을 눌러요. 그날 운동은 뒤의 빈 날로 옮겨져요.']},
+ edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> 탭 → 날짜별에서 고칠 기록을 <b>길게</b> 눌러요.','종목별을 고르면 종목마다 무게가 어떻게 변했는지 볼 수 있어요.']},
+ rest:{t:'휴식 타이머',l:['세트를 체크하면 화면에 휴식 시간이 자동으로 나와요.','−15 / +15로 줄이거나 늘려요. 종 모양을 누르면 소리·진동·끔으로 바뀌어요.','휴대폰 화면이 꺼지면 소리가 안 날 수 있어요.']},
+ mark:{t:'색과 표시의 뜻',l:['<b style="color:var(--warn)">주황색 입력칸</b>: 이번에 올려 볼 무게나 회수예요. 목표는 세트 위에 적혀 있어요.','<b>성장 · 정체 · 퇴보</b>: 최근 3주(또는 5회) 동안 힘이 늘었는지, 그대로인지, 줄었는지예요.','<b>3/7</b> 같은 숫자: 무게를 올리기 전에 목표 회수를 채운 횟수예요.','<b>1RM</b>: 한 번에 들 수 있는 최대 무게를 계산한 값이에요.']},
+ gym:{t:'내 종목·추천 바꾸기',l:['<b>운동 방법</b> 탭 → [내 종목 등록 +]로 없는 종목을 더해요.','오른쪽 체크(☑)는 지금 하는 종목이에요. 설정에서 ‘루틴에 체크한 종목만’을 켜면 체크한 종목으로만 추천해요.','무게를 더 올리지 않을 종목은 설정 → 종목별 세팅에서 ‘유지’로 정해요.']},
+ back:{t:'백업하기',l:['기록은 서버에 저장되고, 매일 자동으로 백업돼요(최근 7일치).','기록이 사라졌다면 설정 → 데이터 관리 → [서버 백업에서 되살리기]를 눌러요.','따로 보관하려면 [백업 파일 내보내기]를 눌러요.']},
+ faq:{t:'자주 묻는 질문',l:['<b>새 화면이 안 보여요</b> → 앱을 완전히 닫았다가 다시 열어요.','<b>휴대폰과 PC의 기록이 달라요</b> → 인터넷 연결을 확인하고 새로고침해요.','<b>탭 순서를 바꾸고 싶어요</b> → 탭을 길게 눌러 옮겨요. 설정에서 원래대로 되돌릴 수 있어요.']}};
+function renderHelp(){$('helpList').innerHTML=Object.values(HELP).map((h,i)=>{const g=h.o?'ol':'ul';return `<details class="hlp"${i?'':' open'}><summary>${i+1}. ${h.t}</summary><${g}>${h.l.map(x=>`<li>${x}</li>`).join('')}</${g}></details>`;}).join('');}
+renderHelp();
+
 /* 보이는 탭만 그림 (다른 탭은 그 탭을 열 때 그림) · 루틴 분석 결과(ANAREF·WKREF)는 운동 기록 탭도 써서 항상 계산 */
 function render(){lastReset();applyTabs();calcPRS();const on=(document.querySelector('section.on')||{}).id||'log';
   if(on==='log'){renderToday();renderDur();}
@@ -3592,6 +3616,12 @@ function webSum(e){const g=$('wsGoal').value,t=+$('wsTot').value,S=$('wsCar');if
   $('wsKindL').hidden=$('wsKind').hidden=!c;$('wsSum').textContent=`근력 ${t-5-c}분${c?` + 유산소 ${c}분`:''} + 준비 5분`;}
 function webSetup(){const g=$('wsGoal').value,d=+$('wsDays').value,c=+$('wsCar').value,m=+$('wsTot').value-5-c,n=$('wsKind').value,k=WEB_CAR[n];
   DB.settings=Object.assign({},DB.settings,{goal:g,days:d,strMin:m,dayMin:m+c+5,cardio:c?[{n,min:c,v:k[1],u:k[2],pre:0}]:[],carMin:c});LS('gymlog.setup',1);save();initSettings();loadTargets();render();webTop();toast('설정 저장됨 · 설정 탭에서 언제든 변경');}
+/* 사용 가이드: 이 버전(기록이 기기에만 있음)에 맞는 내용으로 바꿈 */
+HELP.start.l=['홈 화면의 <b>Gym Log</b> 아이콘으로 열어요. 다른 브라우저로 열면 기록이 보이지 않아요.','‘처음 설정’에서 목표, 운동일, 하루 운동 시간, 유산소를 고르고 [시작하기]를 눌러요.','나중에 바꾸려면 <b>설정</b> 탭 → 목표 설정의 연필을 누르고, 고친 뒤 저장 아이콘을 눌러요.'];
+HELP.back.l=['기록은 <b>이 휴대폰에만</b> 있어요. 앱을 지우거나 브라우저 데이터를 지우면 사라져요.','설정 → 데이터 관리 → [백업 파일 내보내기]를 2주에 한 번쯤 눌러 두세요.','휴대폰을 바꾸면 백업 파일을 새 휴대폰으로 옮긴 뒤, 새 휴대폰의 앱에서 [불러오기]로 열어요.'];
+HELP.faq.l=['<b>기록이 안 보여요</b> → 홈 화면의 Gym Log 아이콘으로 열었는지 확인해요.','<b>새 화면이 안 보여요</b> → 인터넷에 연결하고 앱을 완전히 닫았다가 다시 열어요. 한 번 더 해야 할 수도 있어요.','<b>다른 사람이 내 기록을 볼 수 있나요?</b> → 아니요. 이 휴대폰에만 저장돼요.','<b>탭 순서를 바꾸고 싶어요</b> → 탭을 길게 눌러 옮겨요. 설정에서 원래대로 되돌릴 수 있어요.','<b>앱을 지우고 싶어요</b> → 먼저 백업하고, 아이콘을 길게 눌러 삭제해요.'];
+renderHelp();
+function webHelp(){const b=document.querySelector('nav button[data-t="help"]');b.click();b.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);}
 function webLater(k){LS(k,1);webTop();}
 async function webInstall(){if(!webPrompt)return;webPrompt.prompt();const r=await webPrompt.userChoice;webPrompt=null;if(r&&r.outcome==='accepted'&&LS('gymlog.inst')!=='done')LS('gymlog.inst','wait');webTop();}
 /* 홈 화면 추가 상태(gymlog.inst): 없음=안내, wait=설치 창을 연 뒤(끝났는지 아직 모름), done=설치됨, 1=나중에 */
@@ -3611,7 +3641,7 @@ function webTop(){let el=$('webTop');if(!el){el=document.createElement('div');el
   if(WEB_IOS&&!WEB_APP()&&!st){
     el.innerHTML=card('홈 화면에 추가',`<p>기록하기 <b>전에</b> 먼저 추가해 주세요. 지금 이 화면에 적은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><ol><li>Safari의 공유 버튼(네모에 위쪽 화살표) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol><div class="row"><button class="btn sec" onclick="webLater('gymlog.inst')">추가하지 않고 쓰기</button></div>`);return;}
   if(!LS('gymlog.setup')&&!DB.workouts.length){const s=DB.settings;
-    el.innerHTML=card('처음 설정',`<p>루틴 추천에 쓰여요. 나중에 설정 탭에서 바꿀 수 있어요.</p><div class="wsg"><span>목표</span><select id="wsGoal" onchange="webSum()">${opt([['muscle','근비대'],['fat','체지방'],['strength','근력'],['health','건강']],s.goal)}</select><span>주당 운동일</span><select id="wsDays">${opt([1,2,3,4,5,6,7].map(n=>[n,n+'일']),s.days||3)}</select><span>하루 운동 시간</span><select id="wsTot" onchange="webSum()">${opt([30,40,50,60,75,90].map(n=>[n,n+'분']),60)}</select><span>유산소 시간</span><select id="wsCar" onchange="webSum('car')"></select><span id="wsKindL">유산소 종목</span><select id="wsKind">${opt(Object.keys(WEB_CAR).map(n=>[n,WEB_CAR[n][0]]),'Walking')}</select></div><p id="wsSum" style="font-weight:600"></p><p class="muted">기록은 이 기기에만 저장돼요. 다른 사람은 볼 수 없어요.</p><div class="row"><button class="btn" onclick="webSetup()">시작하기</button></div>`);webCarSet=false;webSum();return;}
+    el.innerHTML=card('처음 설정',`<p>루틴 추천에 쓰여요. 나중에 설정 탭에서 바꿀 수 있어요.</p><div class="wsg"><span>목표</span><select id="wsGoal" onchange="webSum()">${opt([['muscle','근비대'],['fat','체지방'],['strength','근력'],['health','건강']],s.goal)}</select><span>주당 운동일</span><select id="wsDays">${opt([1,2,3,4,5,6,7].map(n=>[n,n+'일']),s.days||3)}</select><span>하루 운동 시간</span><select id="wsTot" onchange="webSum()">${opt([30,40,50,60,75,90].map(n=>[n,n+'분']),60)}</select><span>유산소 시간</span><select id="wsCar" onchange="webSum('car')"></select><span id="wsKindL">유산소 종목</span><select id="wsKind">${opt(Object.keys(WEB_CAR).map(n=>[n,WEB_CAR[n][0]]),'Walking')}</select></div><p id="wsSum" style="font-weight:600"></p><p class="muted">기록은 이 기기에만 저장돼요. 다른 사람은 볼 수 없어요.</p><div class="row"><button class="btn" onclick="webSetup()">시작하기</button><button class="btn sec" onclick="webHelp()">사용 가이드 보기</button></div>`);webCarSet=false;webSum();return;}
   if(DB.workouts.length){let b=LS('gymlog.bk'),f=LS('gymlog.bk0');if(!f){f=Date.now();LS('gymlog.bk0',f);}const days=Math.floor((Date.now()-(b||f))/WEB_DAY),snz=LS('gymlog.bkz')||0;
     if(days>=WEB_BK_DAYS&&Date.now()>snz){el.innerHTML=card('백업할 때가 됐어요',`<p>${b?`마지막 백업 ${days}일 전`:'아직 백업한 적이 없어요'}. 휴대폰을 바꾸거나 브라우저 데이터를 지우면 기록이 사라져요.</p><div class="row"><button class="btn" onclick="exportData()">백업 파일 받기</button><button class="btn sec" onclick="LS('gymlog.bkz',Date.now()+3*WEB_DAY);webTop()">3일 뒤에</button></div>`);return;}}
   el.innerHTML='';}
