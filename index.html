@@ -6,6 +6,7 @@
 <title>My Gym Log</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f1115">
+<meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -17,6 +18,10 @@
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, maximum-scale=1';</script>
 <style>
 #gAdd .gadd .gacam,#body .card .ibph{display:none!important}
+/* 삼성 인터넷: 다크 모드를 이미 지원한다고 알림 → 색을 바꾸지 않게 */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
+/* 날짜 칸: 글꼴이 넓은 휴대폰에서 괄호가 잘리지 않게 */
+@media (min-width:340px){#log .dtop .dpick .dtx{width:86px;padding-left:4px}}
 .wtop h2{margin:0 0 6px}.wtop p{margin:0 0 8px;font-size:13.5px;line-height:1.55}.wtop ol{margin:0 0 10px;padding-left:20px;font-size:13.5px;line-height:1.7}
 .wtop .row{margin:0;gap:8px}.wtop .wsg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;font-size:13.5px;margin:0 0 10px}
 </style>
@@ -3551,21 +3556,32 @@ importData=async function(inp){const f=inp.files&&inp.files[0];inp.value='';if(!
 function webSetup(){const g=$('wsGoal').value,d=+$('wsDays').value,m=+$('wsMin').value;
   DB.settings=Object.assign({},DB.settings,{goal:g,days:d,strMin:m});LS('gymlog.setup',1);save();initSettings();loadTargets();render();webTop();toast('설정 저장됨 · 설정 탭에서 언제든 변경');}
 function webLater(k){LS(k,1);webTop();}
-async function webInstall(){if(!webPrompt)return;webPrompt.prompt();const r=await webPrompt.userChoice;webPrompt=null;if(r&&r.outcome==='accepted')LS('gymlog.inst',1);webTop();}
+async function webInstall(){if(!webPrompt)return;webPrompt.prompt();const r=await webPrompt.userChoice;webPrompt=null;if(r&&r.outcome==='accepted'&&LS('gymlog.inst')!=='done')LS('gymlog.inst','wait');webTop();}
+/* 홈 화면 추가 상태(gymlog.inst): 없음=안내, wait=설치 창을 연 뒤(끝났는지 아직 모름), done=설치됨, 1=나중에 */
+function webAndCard(st){
+  const later=t=>`<button class="btn sec" onclick="webLater('gymlog.inst')">${t}</button>`,
+    menu=WEB_SAM?'<ol><li>오른쪽 아래 메뉴(⋮ 또는 ≡) 누르기</li><li>‘현재 페이지 추가’ → ‘홈 화면’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol>':'<ol><li>오른쪽 위 메뉴(⋮) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol>',
+    gp='<p class="muted">‘Google Play 프로텍트’ 창이 나오면 [앱 검사]를 누르고, 문제가 없다고 나오면 설치하세요. 끝날 때까지 다른 앱으로 넘어가지 마세요.</p>';
+  if(st==='done')return ['설치됐어요',`<p>이제 홈 화면의 <b>Gym Log</b> 아이콘으로 열어 주세요. 이 창은 닫아도 돼요.</p><div class="row">${later('여기서 계속 쓰기')}</div>`];
+  if(st==='wait')return ['설치를 마쳐 주세요',`${gp}<p>홈 화면이나 앱 목록에 <b>Gym Log</b> 아이콘이 생겼으면 그 아이콘으로 열어 주세요. 없으면 다시 추가해 주세요.</p>${webPrompt?'':menu}<div class="row">${webPrompt?'<button class="btn" onclick="webInstall()">다시 추가</button>':''}${later('나중에')}</div>`];
+  return ['홈 화면에 추가',`<p>홈 화면에 추가하고, 앞으로는 그 아이콘으로만 열어 주세요. 다른 브라우저로 열면 기록이 보이지 않아요.</p>${webPrompt?gp:menu}<div class="row">${webPrompt?'<button class="btn" onclick="webInstall()">홈 화면에 추가</button>':''}${later('나중에')}</div>`];}
 function webTop(){let el=$('webTop');if(!el){el=document.createElement('div');el.id='webTop';$('log').prepend(el);}
   const card=(t,b)=>`<div class="card wtop"><h2>${t}</h2>${b}</div>`,opt=(a,s)=>a.map(([v,l])=>`<option value="${v}"${v==s?' selected':''}>${l}</option>`).join('');
   if(WEB_INAPP&&!WEB_APP()){const go=/KAKAOTALK/i.test(WEB_UA)?`<div class="row"><button class="btn" onclick="location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)">브라우저로 열기</button></div>`:'';
     el.innerHTML=card('브라우저에서 열어 주세요',`<p>지금은 다른 앱 안에서 열린 화면이라 기록이 남지 않을 수 있어요. ${WEB_IOS?'Safari':'삼성 인터넷이나 Chrome'}에서 이 주소를 열어 주세요.</p>${go}`);return;}
-  if((WEB_IOS||WEB_AND)&&!WEB_APP()&&!LS('gymlog.inst')){
-    el.innerHTML=card('홈 화면에 추가',WEB_IOS?`<p>기록하기 <b>전에</b> 먼저 추가해 주세요. 지금 이 화면에 적은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><ol><li>Safari의 공유 버튼(네모에 위쪽 화살표) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol><div class="row"><button class="btn sec" onclick="webLater('gymlog.inst')">추가하지 않고 쓰기</button></div>`
-      :`<p>홈 화면에 추가하고, 앞으로는 그 아이콘으로만 열어 주세요. 다른 브라우저로 열면 기록이 보이지 않아요.</p>${webPrompt?'':WEB_SAM?'<ol><li>오른쪽 아래 메뉴(≡) 누르기</li><li>‘현재 페이지 추가’ → ‘홈 화면’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol>':'<ol><li>오른쪽 위 메뉴(⋮) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol>'}<div class="row">${webPrompt?'<button class="btn" onclick="webInstall()">홈 화면에 추가</button>':''}<button class="btn sec" onclick="webLater('gymlog.inst')">나중에</button></div>`);return;}
+  const st=LS('gymlog.inst');
+  if(WEB_AND&&!WEB_APP()&&(!st||st==='wait'||st==='done')){el.innerHTML=card(...webAndCard(st));return;}
+  if(WEB_IOS&&!WEB_APP()&&!st){
+    el.innerHTML=card('홈 화면에 추가',`<p>기록하기 <b>전에</b> 먼저 추가해 주세요. 지금 이 화면에 적은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><ol><li>Safari의 공유 버튼(네모에 위쪽 화살표) 누르기</li><li>‘홈 화면에 추가’ 누르기</li><li>홈 화면의 Gym Log 아이콘으로 열기</li></ol><div class="row"><button class="btn sec" onclick="webLater('gymlog.inst')">추가하지 않고 쓰기</button></div>`);return;}
   if(!LS('gymlog.setup')&&!DB.workouts.length){const s=DB.settings;
     el.innerHTML=card('처음 설정',`<p>루틴 추천에 쓰여요. 나중에 설정 탭에서 바꿀 수 있어요.</p><div class="wsg"><span>목표</span><select id="wsGoal">${opt([['muscle','근비대'],['fat','체지방'],['strength','근력'],['health','건강']],s.goal)}</select><span>주당 운동일</span><select id="wsDays">${opt([1,2,3,4,5,6,7].map(n=>[n,n+'일']),s.days||3)}</select><span>근력 운동 시간</span><select id="wsMin">${opt([20,25,30,35,40,45,50,60].map(n=>[n,n+'분']),tGoals().str)}</select></div><p class="muted">기록은 이 기기에만 저장돼요. 다른 사람은 볼 수 없어요.</p><div class="row"><button class="btn" onclick="webSetup()">시작하기</button></div>`);return;}
   if(DB.workouts.length){let b=LS('gymlog.bk'),f=LS('gymlog.bk0');if(!f){f=Date.now();LS('gymlog.bk0',f);}const days=Math.floor((Date.now()-(b||f))/WEB_DAY),snz=LS('gymlog.bkz')||0;
     if(days>=WEB_BK_DAYS&&Date.now()>snz){el.innerHTML=card('백업할 때가 됐어요',`<p>${b?`마지막 백업 ${days}일 전`:'아직 백업한 적이 없어요'}. 휴대폰을 바꾸거나 브라우저 데이터를 지우면 기록이 사라져요.</p><div class="row"><button class="btn" onclick="exportData()">백업 파일 받기</button><button class="btn sec" onclick="LS('gymlog.bkz',Date.now()+3*WEB_DAY);webTop()">3일 뒤에</button></div>`);return;}}
   el.innerHTML='';}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();webPrompt=e;webTop();});
-addEventListener('appinstalled',()=>{LS('gymlog.inst',1);webTop();});
+/* 설치 신호가 다시 오면 설치되지 않은 것 → 안내를 되살림 */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();webPrompt=e;if(LS('gymlog.inst')==='done'&&!WEB_APP())localStorage.removeItem('gymlog.inst');webTop();});
+addEventListener('appinstalled',()=>{webPrompt=null;LS('gymlog.inst','done');webTop();});
+if(WEB_APP())LS('gymlog.inst','done');
 {const s0=save;save=function(){s0();webTop0();};let h=0;function webTop0(){clearTimeout(h);h=setTimeout(()=>{if(!$('wsGoal')||DB.workouts.length)webTop();},50);}}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
