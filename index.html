@@ -452,14 +452,14 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 .swt input:checked+i{background:var(--link)}.swt input:checked+i::after{left:41px}.swt input:checked+i::before{content:"ON";right:auto;left:11px;color:#fff}
 .swt input:focus-visible+i{outline:2px solid var(--link);outline-offset:2px}
 #sSsr.ssoff,#sRest.ssoff{opacity:.4}.sgf select{width:100%;min-width:0;margin:0}
-.tmg{display:grid;grid-template-columns:56px minmax(0,1fr) 84px 44px;gap:8px 10px;align-items:center;font-size:12.5px;color:var(--sub)}.tmg select{width:100%;min-width:0;margin:0}.tmg #sStr{grid-column:2/4}.tmg .r{text-align:right}.tmc,.tmn{color:var(--text)}.tmn{white-space:nowrap;font-variant-numeric:tabular-nums}.tmsum{color:var(--link);font-weight:600}
+.tmg{display:grid;grid-template-columns:70px minmax(0,1fr) 84px 44px;gap:8px 10px;align-items:center;font-size:12.5px;color:var(--sub)}.tmg select{width:100%;min-width:0;margin:0}.tmg #sStr{grid-column:2/4}.tmg .r{text-align:right}.tmc,.tmn{color:var(--text)}.tmn{white-space:nowrap;font-variant-numeric:tabular-nums}.tmsum{color:var(--link);font-weight:600}
 .sgw{grid-column:1/-1}.sgx,.sgxl{grid-column:1/-1}.sgx>span{white-space:normal;line-height:1.2}
 .sgxr,.sgxh,.sgxi{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px 48px 24px;gap:6px;align-items:center}
 .sgxh{margin:4px 0 2px;font-size:12.5px;color:var(--sub)}.sgxh>b{font-weight:400;color:var(--text)}.sgxh>span{text-align:right;padding-right:20px}
 .sgxr select{text-align:right;text-align-last:right}
 .sgxi{padding:4px 0;border-bottom:1px solid var(--line)}.sgxi>span{text-align:right;padding-right:20px;white-space:nowrap}.sgxi>b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgxi .btn{margin:0;width:24px;min-width:0;padding:0;justify-self:center}.sgxr>*{margin:0}
 .sgxl:empty{display:none}
-@media(min-width:760px){.sgg{grid-template-columns:repeat(4,1fr)}.sgw{grid-column:span 2}.tmg{grid-template-columns:56px minmax(0,1fr) 160px 60px}}@media(max-width:359px){.sgg{grid-template-columns:1fr}}
+@media(min-width:760px){.sgg{grid-template-columns:repeat(4,1fr)}.sgw{grid-column:span 2}.tmg{grid-template-columns:70px minmax(0,1fr) 160px 60px}}@media(max-width:359px){.sgg{grid-template-columns:1fr}}
 .sgadd{color:var(--link)!important;background:transparent!important;width:24px!important;min-width:24px!important;height:32px}.sgadd svg{width:24px;height:24px}.sgi:disabled{cursor:default}.sgi.on{color:var(--link);box-shadow:inset 0 0 0 1.5px var(--link)}
 .nwk .rgo{display:none} /* 다음 주는 '기록으로' 숨김 (그날이 되면 이번 주 쪽에 나옴) */
 .nwkh{display:flex;align-items:center;gap:6px;margin:16px 0 4px;padding:10px 2px 6px;border-top:1.5px solid var(--line2);font-weight:700;font-size:16px;cursor:pointer}
@@ -736,9 +736,9 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px">운동 시간<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap">하루 합계 <b id="tmSum" class="tmsum" aria-live="polite"></b></span></h3>
     <div class="tmg">
       <span></span><span>유산소 <small>(아래 목표)</small></span><span>스트레칭</span><span class="r">합계</span>
-      <span>운동 전</span><span id="tmPreC" class="tmc"></span><select id="sPre" aria-label="운동 전 스트레칭 시간" onchange="renderTime()"><option value="0">0분</option><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option></select><span id="tmPre" class="r tmn"></span>
+      <span>근력운동 전</span><span id="tmPreC" class="tmc"></span><select id="sPre" aria-label="근력운동 전 스트레칭 시간" onchange="renderTime()"><option value="0">0분</option><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option></select><span id="tmPre" class="r tmn"></span>
       <span>근력</span><select id="sStr" aria-label="근력 시간" onchange="renderTime()"><option value="10">10분</option><option value="15">15분</option><option value="20">20분</option><option value="25">25분</option><option value="30">30분</option><option value="35">35분</option><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="55">55분</option><option value="60">60분</option><option value="65">65분</option><option value="70">70분</option><option value="75">75분</option><option value="80">80분</option><option value="85">85분</option><option value="90">90분</option><option value="95">95분</option><option value="100">100분</option><option value="105">105분</option><option value="110">110분</option><option value="115">115분</option><option value="120">120분</option></select><span id="tmStr" class="r tmn"></span>
-      <span>운동 후</span><span id="tmPostC" class="tmc"></span><select id="sPost" aria-label="운동 후 스트레칭 시간" onchange="renderTime()"><option value="0">0분</option><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option></select><span id="tmPost" class="r tmn"></span>
+      <span>근력운동 후</span><span id="tmPostC" class="tmc"></span><select id="sPost" aria-label="근력운동 후 스트레칭 시간" onchange="renderTime()"><option value="0">0분</option><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option></select><span id="tmPost" class="r tmn"></span>
     </div>
     <h3 class="sgh" style="display:flex;align-items:center;gap:8px;white-space:nowrap">유산소 목표<span class="muted" id="carSum" style="margin-left:auto;font-weight:400;font-size:12px"></span><button class="btn sm icb sgadd" data-ic="plus" title="유산소 종목 추가" aria-label="유산소 종목 추가" onclick="cgAdd()"></button></h3>
     <div class="cgr cgh"><span>종목</span><span>분</span><span>속도</span><span>경사</span><span>순서</span><span></span></div>
@@ -2230,7 +2230,7 @@ function renderCardio(){const el=$('carList');if(!el)return;const C=cardioGoals(
       +(k?`<small class="muted">→ ${fmt(k,2)}km · ${paceStr(60/c.v)}</small>`:'')+`</div>`;}).join('')||'<p class="muted" style="margin:4px 0">없음 · 유산소 없이 근력만 구성</p>';
   const T=C.reduce((a,c)=>a+(+c.min||0),0),K=C.reduce((a,c)=>a+cgKm(c),0);$('carSum').textContent=C.length?`합계 ${T}분${K?` · ${fmt(K,2)}km`:''}`:'';renderTime();}
 /* 운동 시간: 운동 전(유산소 '전' + 스트레칭) · 근력 · 운동 후(유산소 '후' + 스트레칭). 유산소는 '유산소 목표'의 값을 보여주기만 함 */
-function renderTime(){if(!$('tmSum'))return;const C=cardioGoals().filter(c=>+c.min>0),L=p=>C.filter(c=>!!c.pre===p),m=l=>l.reduce((a,c)=>a+ +c.min,0),tx=l=>l.map(c=>`${c.n} ${fmt(+c.min)}분`).join(' + ')||'–';
+function renderTime(){if(!$('tmSum'))return;const C=cardioGoals().filter(c=>+c.min>0),L=p=>C.filter(c=>!!c.pre===p),m=l=>l.reduce((a,c)=>a+ +c.min,0),tx=l=>l.map(c=>`${c.n} ${(+c.min).toFixed(1)}분`).join(' + ')||'–';
   const v=[m(L(true))+ +$('sPre').value,+$('sStr').value,m(L(false))+ +$('sPost').value],d=v.some(x=>Math.round(x*10)%10)?1:0; // 합계 칸: 소수점 자리 맞춤
   $('tmPreC').textContent=tx(L(true));$('tmPostC').textContent=tx(L(false));['tmPre','tmStr','tmPost'].forEach((id,i)=>$(id).textContent=v[i].toFixed(d)+'분');$('tmSum').textContent=fmt(v[0]+v[1]+v[2])+'분';}
 /* 회복 일수 (부위별, 설정에 저장) · 기본: 상체 1일 · 하체 2일 · 복근 0일 */
@@ -3347,7 +3347,7 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
       ${P.drop.length?`<div class="rdrop">⏳ 시간이 모자라 뺀 종목: ${P.drop.map(esc).join(', ')}${DB.settings.ss?'':' — 설정에서 슈퍼세트를 켜면 부위가 다른 운동을 번갈아 해서 시간 단축 가능'}</div>`:''}
       ${(P.cut||[]).length?`<div class="rdrop">볼륨 과다로 뺀 종목: ${P.cut.map(esc).join(', ')}</div>`:''}
       ${P.moved.length?`<div class="rdrop" style="color:var(--sub)">${ic('bolt','s')} 앞 날짜에 슈퍼세트 짝으로 옮겨 감: ${P.moved.map(esc).join(', ')}</div>`:''}
-      <div class="rf"><span>${ic('clock','s')} 예상 ${P.est}분 <small class="muted">(${stT().pre+(P.wmin||0)?`운동 전 ${fmt(stT().pre+(P.wmin||0))} + `:''}${P.recov?'가벼운 ':''}근력 ${P.smin}${stT().post+P.cmin?` + 운동 후 ${fmt(stT().post+P.cmin)}`:''})${P.recov?'':`${ss&&P.base>P.est?` · 따로 하면 ${P.base}분`:''}`}</small></span></div></div>`;});
+      <div class="rf"><span>${ic('clock','s')} 예상 ${P.est}분 <small class="muted">(${stT().pre+(P.wmin||0)?`전 ${fmt(stT().pre+(P.wmin||0))} + `:''}${P.recov?'가벼운 ':''}근력 ${P.smin}${stT().post+P.cmin?` + 후 ${fmt(stT().post+P.cmin)}`:''})${P.recov?'':`${ss&&P.base>P.est?` · 따로 하면 ${P.base}분`:''}`}</small></span></div></div>`;});
   runDays();
   { // 다음 주 루틴 추천: 이번 주 아래에 접어 둠 (예상 계획 · 이번 주를 하면서 바뀜)
     const nd=B1.days,op=LS(WKNO)===days0[0];
