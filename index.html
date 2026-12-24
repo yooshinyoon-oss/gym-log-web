@@ -740,6 +740,9 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
       <span>근력</span><select id="sStr" aria-label="근력 시간" onchange="renderTime()"><option value="10">10분</option><option value="15">15분</option><option value="20">20분</option><option value="25">25분</option><option value="30">30분</option><option value="35">35분</option><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="55">55분</option><option value="60">60분</option><option value="65">65분</option><option value="70">70분</option><option value="75">75분</option><option value="80">80분</option><option value="85">85분</option><option value="90">90분</option><option value="95">95분</option><option value="100">100분</option><option value="105">105분</option><option value="110">110분</option><option value="115">115분</option><option value="120">120분</option></select><span id="tmStr" class="r tmn"></span>
       <span>운동 후</span><span id="tmPostC" class="tmc"></span><select id="sPost" aria-label="운동 후 스트레칭 시간" onchange="renderTime()"><option value="0">0분</option><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option></select><span id="tmPost" class="r tmn"></span>
     </div>
+    <h3 class="sgh" style="display:flex;align-items:center;gap:8px;white-space:nowrap">유산소 목표<span class="muted" id="carSum" style="margin-left:auto;font-weight:400;font-size:12px"></span><button class="btn sm icb sgadd" data-ic="plus" title="유산소 종목 추가" aria-label="유산소 종목 추가" onclick="cgAdd()"></button></h3>
+    <div class="cgr cgh"><span>종목</span><span>분</span><span>속도</span><span>경사</span><span>순서</span><span></span></div>
+    <div id="carList"></div>
     <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px;white-space:nowrap">근력 목표<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap;letter-spacing:-.03em">점진적 과부하(이중 진행법) : 회수 증가 → 중량 증가</span></h3>
     <div class="sgg"> <!-- 이름(고정 폭) + 같은 크기 상자 · 휴대폰도 한 줄에 둘 -->
       <label class="sgf"><span>목표</span><select id="sGoal" onchange="restFill(this.value)"><option value="muscle">근비대</option><option value="fat">체지방</option><option value="strength">근력</option><option value="health">건강</option></select></label>
@@ -762,9 +765,6 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     </div>
     <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px">회복 일수<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap">0일이면 다음 날 바로 가능</span></h3>
     <div id="recList"></div>
-    <h3 class="sgh" style="display:flex;align-items:center;gap:8px;white-space:nowrap">유산소 목표<span class="muted" id="carSum" style="margin-left:auto;font-weight:400;font-size:12px"></span><button class="btn sm icb sgadd" data-ic="plus" title="유산소 종목 추가" aria-label="유산소 종목 추가" onclick="cgAdd()"></button></h3>
-    <div class="cgr cgh"><span>종목</span><span>분</span><span>속도</span><span>경사</span><span>순서</span><span></span></div>
-    <div id="carList"></div>
     </fieldset>
   </div>
   <div class="card">
