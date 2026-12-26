@@ -364,6 +364,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .ibtop{display:flex;align-items:center;gap:6px;margin-bottom:8px}.ibf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibf label,.ibtop .ibdt{display:grid;grid-template-columns:67px minmax(0,1fr);flex-direction:row;align-items:center;gap:6px;margin:0;font-size:12.5px;letter-spacing:-.03em}.ibf label>span:first-child,.ibdt>span{white-space:nowrap}.ibf label>.ibl{letter-spacing:-.13em}
   .ibtop .ibdt{flex:1 1 0;min-width:0;max-width:229px;margin-right:auto}.ibdt input{padding-left:8px;padding-right:6px;min-width:0;font-family:inherit;font-size:14px;letter-spacing:-.03em}@media (max-width:640px){.ibtop .ibdt{max-width:185px}.ibdt input{font-size:13px;letter-spacing:-.05em}.ibdt input::-webkit-calendar-picker-indicator{margin-left:2px;padding:0}}.ibx{position:relative;display:block;min-width:0}.ibf input{width:100%;min-width:0;box-sizing:border-box}.ibx input{text-align:right;padding-left:3px;padding-right:31px;appearance:textfield;-moz-appearance:textfield}.ibx input::-webkit-inner-spin-button,.ibx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ibx i{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--sub);pointer-events:none;letter-spacing:0}
   @media (max-width:760px){.ibf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.ibtop{margin-bottom:6px}}@media (max-width:440px){.ibtop{gap:4px}.ibm{display:none}}@media (max-width:380px){.ibph label{gap:3px}.ibph label span{letter-spacing:-.08em}} /* 좁은 휴대폰: 글씨는 '결과지 사진'만 */
+  .ibsx{background:none;border:0;padding:0 2px;color:var(--link);font:inherit;font-size:11.5px;letter-spacing:-.03em;cursor:pointer;text-decoration:underline}
   .ibrow{display:flex;align-items:center;gap:8px;margin-top:8px}.ibrow:not(:has(img:not([hidden]),#ibPhMsg:not(:empty))){display:none} /* 사진 미리보기 · 진행 안내 (있을 때만) · 카메라와 저장은 측정일 줄 오른쪽(.ibtop) */
   .ibph{flex:none}.ibph label{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0;min-height:32px;cursor:pointer;white-space:nowrap;color:var(--txt)}.ibph label span{font-size:12px;font-weight:400;letter-spacing:-.04em}.ibph label svg{width:20px;height:20px}
   .ibtop .icb{min-width:26px;width:26px;flex:none}
@@ -1909,7 +1910,18 @@ async function saveEdit(){
 let ibSel=['smm','bfm'];
 function initInbody(){
   $('ib_date').value=today();$('ibForm').innerHTML=IB.map(([k,l,u])=>`<label><span${l.length>5?' class="ibl"':''}>${l}</span><span class="ibx"><input type="number" inputmode="decimal" step="0.1" id="ib_${k}" aria-label="${l}${u?` (${u})`:''}">${u?`<i>${u}</i>`:''}</span></label>`).join(''); // 이름 옆에 칸 · 단위는 칸 안 오른쪽
+  $('ibForm').oninput=ibEst;
 }
+/* 인바디점수 추정: 입력한 점수가 있으면 그대로, 없을 때만 화면에서 계산(저장 안 함).
+   80점에서 표준보다 많은 지방은 빼고, 지방 뺀 몸무게는 표준과의 차이만큼 더하거나 뺌. 표준 = BMI 22·체지방 15%(남) / BMI 21·23%(여). 공식 계산식은 비공개라 근사값 */
+function ibScore(r){const w=+r.weight,f=r.bfm!=null?+r.bfm:r.pbf!=null?w*r.pbf/100:NaN;if(!(w>0)||!(f>=0)||f>=w)return null;
+  let h2=r.bmi>0?w/r.bmi:0;if(!h2){const p=DB.inbody.filter(x=>x.weight>0&&x.bmi>0).sort((a,b)=>b.date.localeCompare(a.date))[0];if(p)h2=p.weight/p.bmi;} // BMI가 없으면 지난 기록의 키 사용
+  if(!h2)return null;
+  const [b,q]=DB.settings.ibSex==='f'?[21,.23]:[22,.15],sw=h2*b,sf=sw*q;
+  return Math.max(0,Math.min(100,Math.round(80-Math.max(0,f-sf)+((w-f)-(sw-sf)))));}
+const ibFill=r=>{if(r.score!=null)return r;const s=ibScore(r);return s==null?r:{...r,score:s,est:1};};
+function ibEst(){const r={};IB.forEach(([k])=>{const v=$('ib_'+k).value;if(v!=='')r[k]=+v;});const s=ibScore(r);$('ib_score').placeholder=s==null?'':'≈'+s;} // 점수 칸에 흐리게
+function ibSexTgl(){DB.settings.ibSex=DB.settings.ibSex==='f'?'m':'f';save();ibEst();renderBody();}
 function saveInbody(){
   const r={id:uid(),date:$('ib_date').value||today()};let any=false;
   IB.forEach(([k])=>{const v=$('ib_'+k).value;if(v!==''){r[k]=+v;any=true}});
@@ -1918,7 +1930,7 @@ function saveInbody(){
   const prev=DB.inbody.find(x=>x.date===r.date);
   if(ibPend)r.photo={id:ibPend.id,url:ibPend.url};else if(prev&&prev.photo)r.photo=prev.photo; // 같은 날 다시 저장해도 사진 유지
   DB.inbody=DB.inbody.filter(x=>x.date!==r.date);DB.inbody.push(r);save();
-  IB.forEach(([k])=>$('ib_'+k).value='');ibPend=null;$('ibPrev').hidden=true;$('ibPhMsg').textContent='저장됨'+(r.photo?' (결과지 사진 포함)':'');renderBody();
+  IB.forEach(([k])=>$('ib_'+k).value='');ibEst();ibPend=null;$('ibPrev').hidden=true;$('ibPhMsg').textContent='저장됨'+(r.photo?' (결과지 사진 포함)':'');renderBody();
 }
 /* 결과지 사진: 줄여서 서버(파일 저장소)에 올리고, 가능하면 Claude가 사진에서 수치를 읽어 입력칸을 채움 */
 let ibPend=null;
@@ -1939,7 +1951,7 @@ async function ibPhoto(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)r
       if(lim&&lim.images){say(saved+' · 사진에서 수치 읽는 중…');
         const v=await sample.json('이 이미지는 인바디(InBody) 체성분 검사 결과지 사진입니다. 아래 항목을 결과지에 적힌 숫자 그대로 읽어 JSON 객체 하나로만 답하세요. 단위는 빼고 숫자만, 결과지에 없거나 안 보이는 값은 null.\n{"date":"측정일 YYYY-MM-DD","weight":"체중(kg)","smm":"골격근량(kg)","bfm":"체지방량(kg)","pbf":"체지방률(%)","bmi":"BMI","bmr":"기초대사량(kcal)","vfl":"내장지방레벨","score":"인바디점수"}',{images:[blob]});
         let n=0;if(v&&typeof v==='object'){if(/^\d{4}-\d{2}-\d{2}$/.test(v.date||'')&&v.date<=today())$('ib_date').value=v.date;
-          IB.forEach(([k])=>{const x=v[k];if(x!=null&&x!==''&&!isNaN(+x)){$('ib_'+k).value=+x;n++;}});}
+          IB.forEach(([k])=>{const x=v[k];if(x!=null&&x!==''&&!isNaN(+x)){$('ib_'+k).value=+x;n++;}});ibEst();}
         read=n?`${n}개 값 자동 입력 — 결과지와 비교 후 저장`:'수치 읽기 실패 — 직접 입력';}
       else read='자동 읽기 불가 — 수치 직접 입력';}
     catch(e){read=e&&e.code==='not_granted'?'자동 읽기가 허용되지 않음 — 직접 입력':'자동 읽기 실패 — 직접 입력';}}
@@ -2028,23 +2040,23 @@ function ibShow(src){if(!src)return;const v=$('ibView');v.querySelector('img').s
 const ibSrc=p=>p&&(p.url||('/_blob/'+p.id));
 async function delInbody(id){if(!await ask('이 측정 기록을 삭제할까요?'))return;DB.inbody=DB.inbody.filter(x=>x.id!==id);save();renderBody();}
 function renderBody(){
-  const L=DB.inbody.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const L=DB.inbody.map(ibFill).sort((a,b)=>a.date.localeCompare(b.date));
   { const last=L.length?L[L.length-1].date:null,el=$('ibDue'); // 월 1회 측정 알림
     if(el){if(!last)el.innerHTML='한 달에 한 번 측정 후 사진 올리기';
       else{const gap=Math.round((new Date(today())-new Date(last))/864e5),nx=addDays(last,30);
         el.innerHTML=gap>=30?`<span class="ibdue">마지막 측정 ${md(last)} · ${gap}일 지남 — 이번 달 측정 필요</span>`:`마지막 ${md(last)} · 다음 측정 ${md(nx)} 무렵`;}}}
   $('ibKpi').innerHTML=IB.map(([k,l,u,g])=>{
     const p=L.filter(x=>x[k]!=null);if(!p.length)return '';
-    const c=p[p.length-1][k],f=p[0][k],pr=p.length>1?p[p.length-2][k]:null,d=pr!=null?c-pr:null,dt=c-f;
+    const es=k==='score'&&p[p.length-1].est,c=p[p.length-1][k],f=p[0][k],pr=p.length>1?p[p.length-2][k]:null,d=pr!=null?c-pr:null,dt=c-f;
     const cls=x=>x==null||g===0||x===0?'':(x*g>0?'up':'down');
-    return `<div class="kpi"><div class="l">${l}</div><div class="v">${fmt(c)}<span class="muted"> ${u}</span></div>
+    return `<div class="kpi"><div class="l">${l}${es?` <button class="ibsx" title="남성 · 여성 기준 바꾸기" onclick="ibSexTgl()">추정 · ${DB.settings.ibSex==='f'?'여성':'남성'} 기준</button>`:''}</div><div class="v">${es?'≈':''}${fmt(c)}<span class="muted"> ${u}</span></div>
       <div class="muted">직전 <b class="${cls(d)}">${d==null?'-':(d>0?'+':'')+fmt(d)}</b> · 최초 대비 <b class="${cls(dt)}">${(dt>0?'+':'')+fmt(dt)}</b></div></div>`}).join('')||'<p class="muted">측정 기록 입력 필요</p>';
   $('ibChips').innerHTML=IB.map(([k,l])=>`<button class="${ibSel.includes(k)?'on':''}" onclick="ibToggle('${k}')">${l}</button>`).join('');
   const cols=['#4f8cff','#ff8a4c','#2ecc71','#c56cf0','#f5a623','#00cec9','#ff5c5c','#a3cb38'];
   // 단위가 다른 지표는 각각 차트
   $('ibChart').innerHTML=ibSel.map(k=>{const [_,l,u]=IB.find(x=>x[0]===k);
     return `<h3>${l}</h3>`+lineChart([{name:l,color:cols[IB.findIndex(x=>x[0]===k)],pts:L.filter(x=>x[k]!=null).map(x=>[x.date,x[k]])}],{h:160,unit:u})}).join('');
-  $('ibTable').innerHTML=L.length?`<div style="overflow-x:auto"><table><tr><th>날짜</th>${IB.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr>${L.slice().reverse().map(r=>`<tr><td>${r.date}</td>${IB.map(([k])=>`<td>${fmt(r[k])}</td>`).join('')}<td style="white-space:nowrap">${r.photo?`<button class="btn icn" style="color:var(--link)" title="결과지 사진 보기" aria-label="결과지 사진 보기" onclick="ibShow('${esc(ibSrc(r.photo))}')">${ic('camera')}</button>`:''}<button class="btn del icb" title="삭제" aria-label="삭제" onclick="delInbody('${r.id}')">${ic('del')}</button></td></tr>`).join('')}</table></div>`:'';
+  $('ibTable').innerHTML=L.length?`<div style="overflow-x:auto"><table><tr><th>날짜</th>${IB.map(x=>`<th>${x[1]}</th>`).join('')}<th></th></tr>${L.slice().reverse().map(r=>`<tr><td>${r.date}</td>${IB.map(([k])=>`<td>${k==='score'&&r.est?'≈':''}${fmt(r[k])}</td>`).join('')}<td style="white-space:nowrap">${r.photo?`<button class="btn icn" style="color:var(--link)" title="결과지 사진 보기" aria-label="결과지 사진 보기" onclick="ibShow('${esc(ibSrc(r.photo))}')">${ic('camera')}</button>`:''}<button class="btn del icb" title="삭제" aria-label="삭제" onclick="delInbody('${r.id}')">${ic('del')}</button></td></tr>`).join('')}</table></div>`:'';
 }
 function ibToggle(k){ibSel=ibSel.includes(k)?ibSel.filter(x=>x!==k):[...ibSel,k];renderBody();}
 
