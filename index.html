@@ -772,12 +772,12 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
       <label class="sgf"><span class="sgn" title="목표 횟수를 몇 번 연속 채우면 무게를 올릴지">무게 올리기</span><span class="upw"><select id="sUpN" aria-label="무게 올리기" onchange="upShow()"><option value="1">세트/회수 충족 1회 운동</option><option value="2">세트/회수 충족 2회 연속 운동</option><option value="3">세트/회수 충족 3회 연속 운동</option><option value="4">세트/회수 충족 4회 연속 운동</option><option value="5">세트/회수 충족 5회 연속 운동</option><option value="6">세트/회수 충족 6회 연속 운동</option><option value="7">세트/회수 충족 7회 연속 운동</option><option value="8">세트/회수 충족 8회 연속 운동</option><option value="9">세트/회수 충족 9회 연속 운동</option></select><i id="sUpT" aria-hidden="true"></i></span></label>
       <div class="sgf"><span title="슈퍼세트 · 짝 운동 1세트씩 번갈아 하기">슈퍼세트</span><label class="swt"><input type="checkbox" id="sSsOn" onchange="ssDim()"><i aria-hidden="true"></i></label></div>
       <label class="sgf"><span class="sg2" title="슈퍼세트 휴식 · 두 운동 1세트씩 한 뒤 쉬는 시간">슈퍼세트<br>휴식</span><select id="sSsr"><option value="60">60초</option><option value="75">75초</option><option value="90">90초</option><option value="105">105초</option><option value="120">120초</option></select></label>
-      <div class="sgx"><div class="sgxh" title="이 종목만 무게(올림·유지)·회수·세트를 따로 정함"><b>종목별 세팅</b><span>무게</span><span>회수</span><span>세트</span><i></i></div><div class="sgxr">
+      <div class="sgx"><div class="sgxh" title="이 종목만 무게(올림·유지)·회수·세트를 따로 정함"><b style="white-space:nowrap;letter-spacing:-.06em">일부 종목 별도 세팅</b><span>무게</span><span>회수</span><span>세트</span><i></i></div><div class="sgxr">
       <input id="ovName" list="exList" placeholder="종목 이름" style="min-width:0">
       <select id="ovW" title="무게: 올림(평소처럼 올림) · 유지(올리지 않음, 정체로 안 봄)"><option value="up">올림</option><option value="keep">유지</option></select>
       <select id="ovRep" title="목표 회수"><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15" selected>15</option><option value="20">20</option></select>
       <select id="ovSet" title="세트 수"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select>
-      <button class="btn sm icb sgadd" data-ic="plus" title="종목별 세팅 추가" aria-label="종목별 세팅 추가" onclick="addOv()"></button>
+      <button class="btn sm icb sgadd" data-ic="plus" title="일부 종목 별도 세팅 추가" aria-label="일부 종목 별도 세팅 추가" onclick="addOv()"></button>
       </div></div>
       <div id="exOvList" class="sgxl"></div>
     </div>
@@ -3609,7 +3609,7 @@ const HELP={
  rest:{t:'휴식 타이머',l:['세트 완료({box}) 체크 → 휴식 시간 자동 시작','직접 시작 : 화면 아래 시계({clock}) 누름','시간 조절 : [−15] [+15] 누름','알람 방식 : 종({bell}) 누름 → 소리 · 진동({vib}) · 끔({belloff}) 전환','타이머 끄기 : 정지({stop}) 누름','휴대폰 화면이 꺼지면 소리가 안 날 수 있음']},
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
  mark:{t:'루틴 분석 보는 법',l:['<b>성장 · 정체 · 퇴보</b> : 최근 3주(또는 5회) 동안 상승 · 유지 · 하락','<b>3/7</b> : 세트/회수 충족 운동 3회 / 무게 올리기까지 필요한 연속 7회']},
- gym:{t:'추천 종목 바꾸기',l:['<b>운동 방법</b> : 없는 종목은 [내 종목 등록{plus}] 누름','<b>운동 방법</b> : 지금 하는 종목에 체크({chk})','<b>설정</b> : ‘루틴에 체크한 종목만’ 켜기 → 체크한 종목만 추천','<b>설정</b> : 종목별 세팅 → ‘유지’ 선택 → 그 종목은 무게를 안 올림']},
+ gym:{t:'추천 종목 바꾸기',l:['<b>운동 방법</b> : 없는 종목은 [내 종목 등록{plus}] 누름','<b>운동 방법</b> : 지금 하는 종목에 체크({chk})','<b>설정</b> : ‘루틴에 체크한 종목만’ 켜기 → 체크한 종목만 추천','<b>설정</b> : 일부 종목 별도 세팅 → ‘유지’ 선택 → 그 종목은 무게를 안 올림']},
  back:{t:'백업하기',l:['서버에 저장, 매일 자동 백업 (최근 7일치)','기록이 사라졌을 때 : <b>설정</b> → 데이터 관리 → [서버 백업에서 되살리기] 누름','따로 보관할 때 : [백업 파일 내보내기] 누름']},
  faq:{t:'자주 묻는 질문',l:['<b>새 화면이 안 보임</b> → 앱을 완전히 닫고 다시 열기','<b>휴대폰과 PC 기록이 다름</b> → 인터넷 연결 확인 후 새로고침','<b>입력한 숫자와 다르게 보임</b> → 무게 · 분은 반올림해 정수로 표시, 저장은 입력한 값 그대로 (47.5 → 48)','<b>탭 순서 변경</b> → 탭을 길게 눌러 이동 (<b>설정</b>에서 원복)']}};
 const hTx=x=>x.replace(/\[([^\]]+)\]/g,'<span class="hbt">$1</span>').replace(/\(?\{(\w+)\}\)?/g,(m,k)=>m[0]==='('?`<span class="hib">${ic(k)}</span>`:ic(k));
