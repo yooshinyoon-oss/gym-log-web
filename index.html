@@ -763,7 +763,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px;white-space:nowrap">근력 목표<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap;letter-spacing:-.03em">점진적 과부하(이중 진행법) : 회수 증가 → 중량 증가</span></h3>
     <div class="sgg"> <!-- 이름(고정 폭) + 같은 크기 상자 · 휴대폰도 한 줄에 둘 -->
       <label class="sgf"><span>목표</span><select id="sGoal" onchange="restFill(this.value)"><option value="muscle">근비대</option><option value="fat">체지방</option><option value="strength">근력</option><option value="health">건강</option></select></label>
-      <label class="sgf"><span class="sg2" title="인바디 종합 평가의 목표 · 자동은 표준 상한(남 20% · 여 28%)">체지방률<br>목표</span><select id="sFat"></select></label>
+      <label class="sgf"><span class="sg2" title="인바디 종합 평가의 목표 · 처음 값은 표준의 가운데(남 15% · 여 23%)">체지방률<br>목표</span><select id="sFat"></select></label>
       <label class="sgf"><span>운동일</span><select id="sDays"><option value="1">1일</option><option value="2">2일</option><option value="3">3일</option><option value="4">4일</option><option value="5">5일</option><option value="6">6일</option><option value="7">7일</option></select></label>
       <label class="sgf"><span>분할</span><select id="sSplit"><option value="auto">자동</option><option value="full">무분할</option><option value="2">2분할</option><option value="3">3분할</option><option value="4">4분할</option><option value="5">5분할</option></select></label>
       <label class="sgf"><span title="기본 세트 수">세트 수</span><select id="sSetN"><option value="2">2세트</option><option value="3">3세트</option><option value="4">4세트</option><option value="5">5세트</option></select></label>
@@ -925,10 +925,10 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matche
 const distKm=w=>w.kind!=='cardio'?null:w.unit==='km'?(w.sets[0].w||null):!w.min?null:w.unit==='km/h'?w.sets[0].w*w.min/60:w.unit==='mph'?w.sets[0].w*1.609*w.min/60:null;
 const IB=[ // key,label,unit,good direction(+1 up good,-1 down good,0 neutral)
  ['weight','체중','kg',0],['smm','골격근량','kg',1],['bfm','체지방량','kg',-1],
- ['bmi','BMI','kg/m²',0],['pbf','체지방률','%',-1],['bmr','기초대사량','kcal',1],['vfl','내장지방레벨','lv',-1],['score','인바디점수','점',1]];
+ ['bmi','BMI','kg/m²',0],['pbf','체지방률','%',-1],['waist','허리둘레','cm',-1],['bmr','기초대사량','kcal',1],['vfl','내장지방레벨','lv',-1],['score','인바디점수','점',1]];
 const ibDec=k=>k==='bmr'||k==='vfl'||k==='score'?0:1,ibN=(k,v)=>v==null||isNaN(v)?'–':(+v).toFixed(ibDec(k)); // 인바디 숫자: 기초대사량·내장지방레벨·점수는 정수, 나머지는 소수점 1자리
-const IBTH={smm:'골격|근량',bfm:'체지|방량',pbf:'체지|방률',bmr:'기초|대사량',vfl:'내장|지방|레벨',score:'인바디|점수'}; // 측정 이력 제목: 좁은 화면에서 줄 바꿀 자리 (한 줄에 2글자 이상)
-const IBG=[['근육/지방',['weight','smm','bfm']],['비만',['bmi','pbf']],['평가',['bmr','vfl','score']]]; // 지표 묶음 (결과지와 같은 구분)
+const IBTH={smm:'골격|근량',bfm:'체지|방량',pbf:'체지|방률',waist:'허리|둘레',bmr:'기초|대사량',vfl:'내장|지방|레벨',score:'인바디|점수'}; // 측정 이력 제목: 좁은 화면에서 줄 바꿀 자리 (한 줄에 2글자 이상)
+const IBG=[['근육/지방',['weight','smm','bfm']],['비만',['bmi','pbf','waist']],['평가',['bmr','vfl','score']]]; // 지표 묶음 (결과지와 같은 구분)
 
 /* ===== 저장소: 이 기기(localStorage) + claude.ai 서버(db, 있을 때) ===== */
 const EMPTY=()=>({workouts:[],inbody:[],targets:{},settings:{goal:'muscle',split:'auto',days:4}});
@@ -1941,7 +1941,7 @@ function ibScore(r){const w=+r.weight,f=r.bfm!=null?+r.bfm:r.pbf!=null?w*r.pbf/1
 const ibFill=r=>{if(r.score!=null)return r;const s=ibScore(r);return s==null?r:{...r,score:s,est:1};};
 function ibPad(e){if(e.value!==''&&ibDec(e.id.slice(3))&&Number.isInteger(+e.value))e.value=(+e.value).toFixed(1);}
 function ibEst(){const r={};IB.forEach(([k])=>{const v=$('ib_'+k).value;if(v!=='')r[k]=+v;});const s=ibScore(r);$('ib_score').placeholder=s==null?'':'≈'+s;} // 점수 칸에 흐리게
-function ibSexTgl(){DB.settings.ibSex=DB.settings.ibSex==='f'?'m':'f';save();ibEst();fatFill(SG0?$('sFat').value:DB.settings.fatG);renderBody();}
+function ibSexTgl(){const fv=SG0?fatVal():DB.settings.fatG;DB.settings.ibSex=DB.settings.ibSex==='f'?'m':'f';save();ibEst();fatFill(fv);renderBody();}
 /* 측정 이력의 수정: 값을 위 입력칸으로 불러와 고친 뒤 저장. 삭제는 수정 중에만 */
 let ibEid=null;
 function ibEdit(id){const r=DB.inbody.find(x=>x.id===id);if(!r)return;ibEditEnd();ibEid=id;$('ib_date').value=r.date;
@@ -1955,6 +1955,7 @@ async function saveInbody(){
   if(r.weight&&r.bfm&&r.pbf==null)r.pbf=+(r.bfm/r.weight*100).toFixed(1);
   if(old&&old.date!==r.date&&DB.inbody.some(x=>x.date===r.date)&&!await ask(r.date+' 기록이 이미 있어요. 이 값으로 바꿀까요?'))return;
   const prev=old||DB.inbody.find(x=>x.date===r.date);
+  if(!old&&prev){const n={...prev,...r,id:prev.id};if(r.pbf==null&&(r.weight||r.bfm)&&n.weight&&n.bfm)n.pbf=+(n.bfm/n.weight*100).toFixed(1);Object.assign(r,n);} // 같은 날 나눠 입력하면 합침 (빈 칸은 기존 값 유지)
   if(ibPend)r.photo={id:ibPend.id,url:ibPend.url};else if(prev&&prev.photo)r.photo=prev.photo; // 같은 날 다시 저장해도 사진 유지
   DB.inbody=DB.inbody.filter(x=>x.date!==r.date&&x.id!==r.id);DB.inbody.push(r);save();ibEditEnd();
   IB.forEach(([k])=>$('ib_'+k).value='');ibEst();ibPend=null;$('ibPrev').hidden=true;$('ibPhMsg').textContent='저장됨'+(r.photo?' (결과지 사진 포함)':'');renderBody();
@@ -2071,13 +2072,16 @@ function ibEval(L){
   const V=L.filter(x=>x.weight>0&&(x.bfm!=null||x.pbf!=null)),z=V[V.length-1];if(!z)return null;
   const w=+z.weight,f=z.bfm!=null?+z.bfm:w*z.pbf/100,pb=+(z.pbf!=null?+z.pbf:f/w*100).toFixed(1),fem=DB.settings.ibSex==='f',[lo,hi]=fem?[18,28]:[10,20];
   const p=V.slice(0,-1).filter(x=>x.smm!=null&&x.bfm!=null).pop(),cmp=p&&z.smm!=null&&z.bfm!=null,r1=x=>+x.toFixed(1),dm=cmp?r1(z.smm-p.smm):0,df=cmp?r1(z.bfm-p.bfm):0,dw=cmp?r1(w-p.weight):0;
-  const sg=x=>(x>0?'+':'')+x.toFixed(1)+'kg',tg=+DB.settings.fatG||hi,over=pb>tg,tw=(w-f)/(1-tg/100),thin=over&&z.bmi>0&&z.bmi*tw/w<18.5; // 지방만 빼면 저체중이 되는 경우
+  const sg=x=>(x>0?'+':'')+x.toFixed(1)+'kg',tg=+DB.settings.fatG||fatStd(),over=pb>tg,tw=t=>(w-f)/(1-t/100),low=t=>z.bmi>0&&z.bmi*tw(t)/w<18.5,s1=pb>hi&&tg<hi?hi:tg,thin=over&&low(s1); // thin: 지방만 빼면 저체중이 되는 경우
+  // 목표에 가는 방법: 목표가 '체지방'이거나 BMI 25 이상이면 체중 줄이기, 아니면 체중 유지(지방 줄인 만큼 근육). 골격근은 지금 몸의 비율로 어림
+  const cutW=(DB.settings.goal==='fat'||z.bmi>=25)&&!low(tg),step=t=>{const x=f-w*t/100;return cutW?`지방 -${(w-tw(t)).toFixed(1)}kg (체중 약 ${tw(t).toFixed(1)}kg)`:`지방 -${x.toFixed(1)}kg`+(z.smm!=null?`, 골격근 +${(x*z.smm/(w-f)).toFixed(1)}kg`:', 그만큼 근육 늘리기');};
+  const gl=!over?[`체지방률 ${tg}% 이하 달성`]:[...(s1!==tg?[`먼저 ${s1}% = ${step(s1)}`]:[]),`${s1!==tg?'최종':'체지방률'} ${tg}% = ${step(tg)}`,cutW?'식사량도 함께 조절':`체중 ${w.toFixed(1)}kg 유지 · 단백질 충분히`];
   const b=[];
   if(cmp)b.push(`골격근 ${sg(dm)}, 지방 ${sg(df)}`+(dm>0&&df>0?(dw>0&&df<=dw?` → 늘어난 체중의 ${Math.round(df/dw*100)}%가 지방`:' → 함께 증가'):dm<0&&df>0?' → 운동 강도·단백질 섭취 확인':dm<0&&df<0?' → 감량 속도를 늦추고 근력운동 유지':dm>=0&&df<0?' → 좋은 변화':dm>0?' → 좋은 변화':''));
   b.push(`체지방률 ${pb.toFixed(1)}% → 표준(${lo}~${hi}%)${pb>hi?'보다 높음':pb<lo?'보다 낮음':' 안'}`);
   if(z.vfl!=null)b.push(`내장지방레벨 ${ibN('vfl',z.vfl)} → 적정(10 미만)${z.vfl<10?'':z.vfl<11?'을 조금 넘음':'보다 높음'}`);
   const t=thin?'근육 늘리기 우선':over?(dm<0?'근육을 지키며 지방 줄이기':pb>hi?'지방 줄이기 우선':'표준 안 · 목표까지 지방 줄이기'):pb>hi?'목표 달성 · 표준보다는 높음':pb<lo?'지방이 적은 편 · 충분한 식사 필요':dm<0?'근육 지키기 우선':df>=1&&df>dm?'표준 안 · 지방 증가 주의':cmp&&df<=0&&dm>0?'좋아지는 중':cmp?'표준 유지 중':'표준 범위 안';
-  return {z,t,b,cut:over&&!thin,goal:thin?'체중은 유지하고 근육을 늘려 체지방률 낮추기':over?`체지방률 ${tg}% = 지방 -${(w-tw).toFixed(1)}kg (체중 약 ${tw.toFixed(1)}kg) · 식사량도 함께 조절`:+DB.settings.fatG?`체지방률 ${tg}% 이하 달성`:'',fem,gap:Math.round((new Date(today())-new Date(z.date))/864e5)};}
+  return {z,t,b,cut:over&&!thin,goal:gl.join('<br>'),fem,gap:Math.round((new Date(today())-new Date(z.date))/864e5)};}
 const IB_ADD=10,IB_CMAX=60; // 유산소 제안: 하루 +10분, 합계 60분까지만
 const cgSum=C=>C.reduce((a,c)=>a+(+c.min||0),0);
 function renderEval(L){const E=ibEval(L),c=$('ibEvC');c.hidden=!E;if(!E)return;
@@ -2096,13 +2100,13 @@ async function ibApply(){if(SG0)return toast('설정을 수정 중이에요. 먼
   setS({ibAdj:E.z.id});cgSave(C);renderBody();toast('유산소 목표에 적용됨');}
 function renderBody(){
   const L=DB.inbody.map(ibFill).sort((a,b)=>a.date.localeCompare(b.date));
-  { const last=L.length?L[L.length-1].date:null,el=$('ibDue'); // 월 1회 측정 알림
+  { const M=L.filter(x=>x.bfm!=null||x.pbf!=null||x.smm!=null),last=M.length?M[M.length-1].date:null,el=$('ibDue'); // 월 1회 측정 알림
     if(el){if(!last)el.innerHTML='한 달에 한 번 측정 후 사진 올리기';
       else{const gap=Math.round((new Date(today())-new Date(last))/864e5),nx=addDays(last,30);
         el.innerHTML=gap>=30?`<span class="ibdue">마지막 측정 ${md(last)} · ${gap}일 지남 — 이번 달 측정 필요</span>`:`마지막 ${md(last)} · 다음 측정 ${md(nx)} 무렵`;}}}
   renderEval(L);
   // 지표 한 줄: 이름 · 최근 값 · 직전 대비 · 작은 그래프 / 누르면 큰 그래프 (하나만 펼침)
-  const cols=['#4f8cff','#ff8a4c','#2ecc71','#c56cf0','#f5a623','#00cec9','#ff5c5c','#a3cb38'];
+  const cols=['#4f8cff','#ff8a4c','#2ecc71','#c56cf0','#f5a623','#00cec9','#ff5c5c','#a3cb38','#8d99ae'];
   const row=([k,l,u,g],i)=>{
     const p=L.filter(x=>x[k]!=null);if(!p.length)return '';
     const n=p.length,z=p[n-1],es=k==='score'&&z.est,op=ibOpen===k,pts=p.map(x=>[x.date,+x[k]]);
@@ -2112,7 +2116,8 @@ function renderBody(){
       +(op?`<div class="hdet"><div class="ibdl muted"><span>${n>1?`최초(${p[0].date}) 대비 <b class="${cls(dt)}">${sg(dt)}</b>${u?' '+u:''}`:`측정 1회 (${z.date})`}</span>${p.some(x=>k==='score'&&x.est)?`<button class="ibsx" title="남성 · 여성 기준 바꾸기" onclick="ibSexTgl()">≈ 추정 · ${DB.settings.ibSex==='f'?'여성':'남성'} 기준</button>`:''}</div>${lineChart([{name:l,color:cols[i],pts}],{h:180,unit:u,yr:1,dec:ibDec(k),w:Math.max(280,Math.min(640,innerWidth-70))})}</div>`:'');};
   const rows=IBG.map(([t,ks])=>{const h=IB.map((m,i)=>ks.includes(m[0])?row(m,i):'').join('');return h?`<div class="ibg${ks.includes(ibOpen)?' op':''}"><span class="ibgt">${t}</span>${h}</div>`:'';}).join(''); // 왼쪽에 묶음 이름 · 펼친 그래프는 전체 폭
   $('ibKpi').innerHTML=rows?`<div class="hhd ibk"><span class="ibgh">구분</span><span>지표</span><span>최근</span><span>직전 대비</span><span>추세</span></div>`+rows:'<p class="muted">측정 기록 입력 필요</p>';
-  $('ibTable').innerHTML=L.length?`<div style="overflow-x:auto"><table class="ibt"><tr><th>날짜</th>${IB.map(x=>`<th>${(IBTH[x[0]]||x[1]).replace(/\|/g,'<br>')}</th>`).join('')}<th></th></tr>${L.slice().reverse().map(r=>`<tr><td><span class="iby">${r.date.slice(0,2)}</span>${r.date.slice(2)}</td>${IB.map(([k])=>`<td>${k==='score'&&r.est?'≈':''}${ibN(k,r[k])}</td>`).join('')}<td style="white-space:nowrap">${r.photo?`<button class="btn icn" style="color:var(--link)" title="결과지 사진 보기" aria-label="결과지 사진 보기" onclick="ibShow('${esc(ibSrc(r.photo))}')">${ic('camera')}</button>`:''}<button class="btn icb" title="수정" aria-label="수정" onclick="ibEdit('${r.id}')">${ic('edit')}</button></td></tr>`).join('')}</table></div>`:'';
+  const TB=IB.filter(([k])=>k!=='waist'||L.some(x=>x.waist!=null)); // 허리둘레는 적은 기록이 있을 때만 칸을 보임
+  $('ibTable').innerHTML=L.length?`<div style="overflow-x:auto"><table class="ibt"><tr><th>날짜</th>${TB.map(x=>`<th>${(IBTH[x[0]]||x[1]).replace(/\|/g,'<br>')}</th>`).join('')}<th></th></tr>${L.slice().reverse().map(r=>`<tr><td><span class="iby">${r.date.slice(0,2)}</span>${r.date.slice(2)}</td>${TB.map(([k])=>`<td>${k==='score'&&r.est?'≈':''}${ibN(k,r[k])}</td>`).join('')}<td style="white-space:nowrap">${r.photo?`<button class="btn icn" style="color:var(--link)" title="결과지 사진 보기" aria-label="결과지 사진 보기" onclick="ibShow('${esc(ibSrc(r.photo))}')">${ic('camera')}</button>`:''}<button class="btn icb" title="수정" aria-label="수정" onclick="ibEdit('${r.id}')">${ic('edit')}</button></td></tr>`).join('')}</table></div>`:'';
 }
 function ibToggle(k){ibOpen=ibOpen===k?null:k;renderBody();}
 
@@ -2271,8 +2276,9 @@ function setTheme(t){const r=document.documentElement;if(t==='light'||t==='dark'
   LSS('gymlog.theme',t==='auto'?null:t);showTheme();}
 function showTheme(){const t=document.documentElement.dataset.theme||'auto';document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));}
 const sOpt=(id,v,u)=>{const e=$(id);if(!e)return;v=String(v);if(![...e.options].some(o=>o.value===v)){const o=new Option(v+u,v);const at=[...e.options].find(x=>+x.value>+v);e.add(o,at||null);}e.value=v;}; // 목록에 없는 값(예: 33분)도 보여줌
-const fatStd=()=>DB.settings.ibSex==='f'?28:20; // 표준 체지방률 상한
-function fatFill(v){const e=$('sFat');if(e)e.innerHTML=`<option value="0">자동 ${fatStd()}%</option>`+Array.from({length:21},(_,i)=>`<option value="${i+10}">${i+10}%</option>`).join(''),e.value=String(+v||0);}
+const fatStd=()=>DB.settings.ibSex==='f'?23:15; // 체지방률 목표 처음 값 = 표준의 가운데 (저장은 0 → 남녀 기준을 따라감)
+const fatVal=()=>{const v=+$('sFat').value||0;return v===fatStd()?0:v;};
+function fatFill(v){const e=$('sFat');if(e)e.innerHTML=Array.from({length:21},(_,i)=>`<option value="${i+10}">${i+10}%</option>`).join(''),e.value=String(+v||fatStd());}
 function initSettings(){showTheme();const s=DB.settings,T=tGoals(),sb=$('sgBox');if(sb&&!sb.disabled){renderOv();renderCardio();renderRecov();return;} // 수정 중이면 입력 중인 값 유지
   sgBtns(false);$('sGoal').value=s.goal;$('sSplit').value=s.split;sOpt('sDays',+s.days||4,'일');sOpt('sStr',T.str,'분');sOpt('sPre',stT().pre,'분');sOpt('sPost',stT().post,'분');$('sSsr').value=String(ssRest());$('sSsOn').checked=!!DB.settings.ss;ssDim();restFill(s.goal,restSec());
   $('sSetN').value=String(+s.setN||3);$('sRep').value=String(+s.repTop||15);$('sUpN').value=String(+s.upN||2);fatFill(s.fatG);renderOv();renderCardio();renderRecov();showSwipe();phUse();}
@@ -2333,7 +2339,7 @@ function sgEdit(on){const b=$('sgBox'),c=$('sgCard');if(!b)return;
 function sgBtns(on){const e=$('sgBtn');if(e) // 수정·저장·닫기 아이콘 늘 나란히 · 수정 중엔 연필이 켜진 상태 · 저장·닫기(수정 취소)는 수정 중에만 누를 수 있음
   e.innerHTML=`<button type="button" class="btn sm sec icb sgi${on?' on':''}" title="수정" aria-label="수정" aria-pressed="${on}" onclick="if(!${on})sgEdit(true)">${ic('edit')}</button><button type="button" class="btn sm ${on?'':'sec '}icb sgi" title="저장" aria-label="저장"${on?'':' disabled'} onclick="saveSettings()">${ic('save')}</button><button type="button" class="btn sm sec icb sgi" title="닫기 (저장 안 함)" aria-label="닫기, 저장 안 함"${on?'':' disabled'} onclick="sgEdit(false)">${ic('x')}</button>`;}
 function saveSettings(){const str=Math.max(10,Math.min(180,Math.round(+$('sStr').value||35))),car=tGoals().car,pre=+$('sPre').value||0,post=+$('sPost').value||0;
-  setS({goal:$('sGoal').value,split:$('sSplit').value,days:+$('sDays').value||4,strMin:str,carMin:car,stPre:pre,stPost:post,dayMin:str+car+pre+post,ss:$('sSsOn').checked,ssRest:+$('sSsr').value||ssRest(),rest:+$('sRest').value||restDef($('sGoal').value),setN:+$('sSetN').value||3,repTop:+$('sRep').value||15,upN:+$('sUpN').value||2,fatG:+$('sFat').value||0});SG0=null;save();$('sgBox').disabled=true;$('sgCard').classList.remove('sged');initSettings();render();toast('저장됨');}
+  setS({goal:$('sGoal').value,split:$('sSplit').value,days:+$('sDays').value||4,strMin:str,carMin:car,stPre:pre,stPost:post,dayMin:str+car+pre+post,ss:$('sSsOn').checked,ssRest:+$('sSsr').value||ssRest(),rest:+$('sRest').value||restDef($('sGoal').value),setN:+$('sSetN').value||3,repTop:+$('sRep').value||15,upN:+$('sUpN').value||2,fatG:fatVal()});SG0=null;save();$('sgBox').disabled=true;$('sgCard').classList.remove('sged');initSettings();render();toast('저장됨');}
 /* 목표 시간: 근력·유산소 따로 (예전 '하루 운동 시간'만 있으면 근력/유산소로 나눠 씀) */
 function tGoals(){const s=DB.settings,car=cardioGoals().reduce((a,c)=>a+(+c.min||0),0); // 유산소 = 유산소 목표 목록 합계
   if(s.strMin)return {str:s.strMin,car};const t=s.dayMin||60,c=Math.round(t*0.25/5)*5;return {str:Math.max(15,t-10-c),car};} // 기본: 하루 60분 → 근력 35분
