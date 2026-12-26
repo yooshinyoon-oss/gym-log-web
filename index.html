@@ -361,10 +361,13 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .acts .ab.on{color:#f5b301;border-color:#f5b301} /* 지금 짝 */
   .ssn{flex:none;color:#f5b301;font-size:10px;font-weight:700;margin-left:1px;align-self:flex-start;line-height:1;cursor:pointer} /* 슈퍼세트 번호 (⚡ 색) */
   /* 인바디 결과지 사진 */
+  .ibf{display:grid;grid-template-columns:minmax(200px,1.2fr) repeat(4,minmax(0,1fr));gap:8px 16px}.ibf label{display:grid;grid-template-columns:64px minmax(0,1fr);flex-direction:row;align-items:center;gap:6px;margin:0;font-size:12.5px;letter-spacing:-.03em}.ibf label>span:first-child{white-space:nowrap}
+  .ibf .ibdt input{padding-left:8px;padding-right:6px}.ibx{position:relative;display:block;min-width:0}.ibf input{width:100%;min-width:0;box-sizing:border-box}.ibx input{text-align:right;padding-right:34px;appearance:textfield;-moz-appearance:textfield}.ibx input::-webkit-inner-spin-button,.ibx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ibx i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--sub);pointer-events:none;letter-spacing:0}
+  @media (max-width:900px){.ibf{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){.ibf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.ibf .ibdt{grid-column:1/-1}.ibf .ibdt input{max-width:170px}}
   .ibrow{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px} /* 인바디 입력 맨 아래: (사진 미리보기 · 진행 안내) … 카메라 + 설명 · 저장 */
   .ibrow label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-height:32px;cursor:pointer;white-space:nowrap;color:var(--txt)}.ibrow label span{font-size:12px;font-weight:400}.ibrow label svg{width:20px;height:20px}
   .ibrow .icb{min-width:30px;width:30px}
-  .ibrow #ibPhMsg{flex:1;min-width:160px;font-size:12px;color:var(--sub);font-weight:400}.ibrow #ibPhMsg:empty{display:none} /* 다른 안내 문구와 같은 글자 */
+  .ibrow #ibPhMsg{flex:1;min-width:160px;font-size:12px;color:var(--sub);font-weight:400}.ibrow #ibPhMsg:empty{display:none}@media (max-width:640px){.ibrow #ibPhMsg{flex-basis:calc(100% - 60px)}} /* 다른 안내 문구와 같은 글자 */
   .ibrow img{height:56px;width:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
   #ibView{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:40;cursor:zoom-out;padding:12px}
   #ibView.on{display:flex}#ibView img{max-width:100%;max-height:100%;border-radius:8px}
@@ -689,7 +692,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 <section id="body">
   <div class="card">
     <h2 class="dayh"><span>인바디 측정 입력</span><span id="ibDue" class="muted"></span></h2>
-    <div class="grid" id="ibForm"></div>
+    <div class="ibf" id="ibForm"></div>
     <div class="ibrow"><img id="ibPrev" alt="올린 사진" hidden onclick="ibShow(this.src)"><span id="ibPhMsg" class="muted" aria-live="polite"></span><span class="ibph"><label for="ibFile" title="결과지 사진을 올리면 수치 자동 입력 · 확인 후 저장"><i data-ic="camera"></i><span class="muted">결과지 사진 올리기</span></label><input type="file" id="ibFile" accept="image/*" style="display:none" onchange="ibPhoto(this)"></span><button class="btn sm icb" data-ic="save" title="저장" aria-label="저장" onclick="saveInbody()">저장</button></div>
   </div>
   <div class="card">
@@ -1904,7 +1907,7 @@ async function saveEdit(){
 /* ===== ③ 인바디 ===== */
 let ibSel=['smm','bfm'];
 function initInbody(){
-  $('ibForm').innerHTML=`<label>측정일<input type="date" id="ib_date" value="${today()}"></label>`+IB.map(([k,l,u])=>`<label>${l}${u?` (${u})`:''}<input type="number" step="0.1" id="ib_${k}"></label>`).join('');
+  $('ibForm').innerHTML=`<label class="ibdt"><span>측정일</span><input type="date" id="ib_date" value="${today()}"></label>`+IB.map(([k,l,u])=>`<label><span>${l.replace('레벨','')}</span><span class="ibx"><input type="number" inputmode="decimal" step="0.1" id="ib_${k}" aria-label="${l}${u?` (${u})`:''}">${u?`<i>${u}</i>`:''}</span></label>`).join(''); // 이름 옆에 칸 · 단위는 칸 안 오른쪽
 }
 function saveInbody(){
   const r={id:uid(),date:$('ib_date').value||today()};let any=false;
