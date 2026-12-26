@@ -38,6 +38,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f3f4f7;--card:#ffffff;--line:#e1e4ea;--txt:#1b2230;--sub:#5f6b7d;--acc:#2f6fe4;--ok:#1a9a52;--warn:#c27a00;--bad:#dc3b3b;
     --field:#f6f7f9;--chip:#eceef2;--hover:#f0f3f8;--link:#2f6fe4;--accs:rgba(47,111,228,.09);--accs2:rgba(47,111,228,.18);--accs3:rgba(47,111,228,.12);--bads:rgba(220,59,59,.10);--shadow:rgba(20,30,50,.15)}}
   .btn.sec,label.btn.sec{color:var(--txt)}
+  :root{--linem:color-mix(in srgb,var(--line) 50%,var(--line2))} /* 선 3단계: 제목 밑 --line2(1.5px) > 묶음 사이 --linem > 줄 사이 --line */
   :root{--line2:#4b5363}:root[data-theme="light"]{--line2:#b4bbc7}
   @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--line2:#b4bbc7}}
   *{box-sizing:border-box}
@@ -459,7 +460,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .rt.today{background:var(--accs);border-radius:8px;border-top-color:transparent;padding:10px 6px;margin:0 -4px} /* 배경 상자는 넓히되 글자는 다른 날과 같은 위치 */
   .rt .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sgbox{border:0;margin:0;padding:0;min-width:0}.sgbox:disabled select,.sgbox:disabled input{opacity:.75;cursor:default}.sgbox:disabled button{cursor:default} /* 잠겨도 아이콘(+·🗑)은 또렷하게 · 누르기만 막음 */
-.sgh{font-size:15px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--line)}.sgbox>.sgh:first-child{border-top:0;padding-top:0;margin-top:4px}
+.sgh{font-size:15px;margin:14px 0 8px;padding-top:12px;border-top:1px solid var(--linem)}.sgbox>.sgh:first-child{border-top:0;padding-top:0;margin-top:4px}
 #sgCard>h2{padding:2px 0;margin-bottom:6px}#sgCard.sged{border-color:var(--link)}
 #sgCard.sged>h2{position:sticky;top:var(--navh,44px);z-index:4;background:var(--card);padding:8px 0;margin-top:-6px}
 #sgBtn .sgi{width:30px!important;min-width:30px!important}
@@ -523,7 +524,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 .seg{padding:2px!important;height:30px;box-sizing:border-box}.seg button{padding:0 4px!important;height:24px;line-height:24px}
 .prefg{display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center;gap:10px 14px;margin-bottom:4px}
 .prefg h2{margin:0}.prefg .swr{justify-self:end;margin:0}.prefg .seg{margin:0} /* 자동/라이트·켜기/끄기 같은 선택 버튼도 앱 전체 30px */
-.rcr{display:grid;grid-template-columns:40px repeat(3,minmax(0,1fr));align-items:center;gap:4px;margin:4px 0}.rcr .rg{font-size:12px;color:var(--sub)}.rcr label{display:flex;flex-direction:row;align-items:center;gap:2px;font-size:13px;color:var(--txt);white-space:nowrap;min-width:0}.rcr .gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);flex:none}.rcr .rnm{width:2em;flex:none}#set .rcr select{width:50px;padding:0 2px;font-size:13px}.cgr{display:grid;grid-template-columns:minmax(0,1fr) 38px 70px 40px 44px 24px;gap:3px;align-items:center;margin-top:4px}#set .cgr input,#set .cgr select{min-width:0;width:100%;padding:3px 2px;font-size:13px}.cgr>small{grid-column:1/-1;margin:-1px 0 3px 2px}
+.rcr{display:grid;grid-template-columns:40px 88px minmax(0,1fr) 88px minmax(0,1fr) 88px;align-items:center;margin:4px 0}.rcr label:nth-of-type(2){grid-column:4}.rcr label:nth-of-type(3){grid-column:6}.rcr .rg{font-size:12px;color:var(--sub)}.rcr label{display:flex;flex-direction:row;align-items:center;gap:2px;font-size:13px;color:var(--txt);white-space:nowrap;min-width:0}.rcr .gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);flex:none}.rcr .rnm{width:2em;flex:none}#set .rcr select{width:50px;padding:0 2px;font-size:13px}.cgr{display:grid;grid-template-columns:minmax(0,1fr) 38px 70px 40px 44px 24px;gap:3px;align-items:center;margin-top:4px}#set .cgr input,#set .cgr select{min-width:0;width:100%;padding:3px 2px;font-size:13px}.cgr>small{grid-column:1/-1;margin:-1px 0 3px 2px}
 .cgv{display:flex;align-items:center;gap:3px;min-width:0}.cgv input{flex:1}.cgv small{font-size:10.5px;color:var(--sub);width:26px;flex:none}.cgr .btn{padding:0;height:30px;min-width:0;width:100%;text-align:center}.cgh{font-size:12px;color:var(--sub);margin-top:0}
 .cgr input{text-align:right;padding-right:6px!important}.cgh>span:nth-child(2),.cgh>span:nth-child(4){text-align:right;padding-right:6px}.cgh>span:nth-child(3){text-align:right;padding-right:35px}
 .vt th{font-weight:500!important;font-size:11px!important;line-height:17px!important} /* 루틴 분석 표 칸 제목 = 운동 기록 제목과 같은 기준 (11px · 500 · 17px · 아래 1.5px 선) */
