@@ -363,7 +363,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .ssn{flex:none;color:#f5b301;font-size:10px;font-weight:700;margin-left:1px;align-self:flex-start;line-height:1;cursor:pointer} /* 슈퍼세트 번호 (⚡ 색) */
   /* 인바디 결과지 사진 */
   .ibtop{align-items:center;margin-bottom:8px}.ibtr{margin-left:auto;font-size:14px;display:flex;align-items:center;gap:6px}.ibtop,.ibf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibf label,.ibtop .ibdt,.ibtop .ibht{display:grid;grid-template-columns:67px minmax(0,1fr);flex-direction:row;align-items:center;gap:6px;margin:0;font-size:12.5px;letter-spacing:-.03em}.ibf label>span:first-child,.ibdt>span,.ibht>span:first-child{white-space:nowrap}.ibf label>.ibl{letter-spacing:-.13em}
-  .ibtop .ibdt{min-width:0}.ibdt input{width:100%;box-sizing:border-box}.ibdt input{padding-left:8px;padding-right:6px;min-width:0;font-family:inherit;font-size:14px;letter-spacing:-.03em}@media (max-width:640px){.ibdt input{font-size:13px;letter-spacing:-.05em}.ibdt input::-webkit-calendar-picker-indicator{margin-left:2px;padding:0}}.ibx{position:relative;display:block;min-width:0}.ibf input,.ibht input{width:100%;min-width:0;box-sizing:border-box}.ibx input{text-align:right;padding-left:3px;padding-right:31px;appearance:textfield;-moz-appearance:textfield}.ibx input::-webkit-inner-spin-button,.ibx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ibx i{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--sub);pointer-events:none;letter-spacing:0}
+  .ibtop .ibdt{min-width:0}.ibdt input{width:100%;box-sizing:border-box}.ibdt input{padding-left:8px;padding-right:6px;min-width:0;font-family:inherit;font-size:14px;letter-spacing:-.03em}@media (max-width:640px){.ibdt input{font-size:13px;letter-spacing:-.05em}.ibdt input::-webkit-calendar-picker-indicator{margin-left:2px;padding:0}}.ibx{position:relative;display:block;min-width:0}.ibht select{width:100%;min-width:0;margin:0;height:30px;padding:0 6px;font-size:14px}.ibf input{width:100%;min-width:0;box-sizing:border-box}.ibx input{text-align:right;padding-left:3px;padding-right:31px;appearance:textfield;-moz-appearance:textfield}.ibx input::-webkit-inner-spin-button,.ibx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ibx i{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--sub);pointer-events:none;letter-spacing:0}
   @media (max-width:760px){.ibtop,.ibf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.ibtop{margin-bottom:6px}}@media (max-width:440px){.ibtr{gap:4px}.ibdt input{position:relative;font-size:12.5px;padding:0 4px;text-align:center}.ibdt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}.ibm{display:none}}@media (max-width:380px){.ibph label{gap:3px}.ibph>span{letter-spacing:-.08em}} /* 좁은 휴대폰: 글씨는 '결과지 사진'만 */
   .hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 104px 72px 66px 12px;gap:6px}.hr.ibk{font-size:14px;padding:9px 4px}.hr.ibk .n{font-weight:500}.hhd.ibk span:nth-child(3){text-align:right;padding-right:32px}.hhd.ibk span{white-space:nowrap}.hhd.ibk span:nth-child(4){display:flex;justify-content:flex-end}.hhd.ibk span:nth-child(5){text-align:center}
   .ibv{display:flex;justify-content:flex-end;align-items:baseline;font-variant-numeric:tabular-nums}.ibv b{font-weight:600}.ibv i{font-style:normal;font-size:11px;color:var(--sub);width:28px;margin-left:4px}.ibd{text-align:right;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}.ibd.up{color:var(--ok)}.ibd.down{color:var(--bad)}
@@ -708,7 +708,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 <section id="body">
   <div class="card">
     <h2 class="dayh"><span>인바디 측정 입력</span><span class="ibtr"><span class="ibph"><label for="ibFile" title="결과지 사진을 올리면 수치 자동 입력 · 확인 후 저장" aria-label="결과지 사진 올리기"><i data-ic="camera"></i></label><span class="muted">결과지 사진<span class="ibm"> 올리기</span></span><input type="file" id="ibFile" accept="image/*" style="display:none" onchange="ibPhoto(this)"></span><button class="btn sm icb" data-ic="save" title="저장" aria-label="저장" onclick="saveInbody()">저장</button></span></h2>
-    <div class="ibw"><div class="ibtop"><label class="ibdt"><span>측정일</span><input type="date" id="ib_date"></label><label class="ibht"><span>키</span><span class="ibx"><input type="number" inputmode="decimal" step="0.1" id="ib_ht" aria-label="키 (cm)" oninput="ibEst()" onchange="ibPad(this)"><i>cm</i></span></label></div>
+    <div class="ibw"><div class="ibtop"><label class="ibdt"><span>측정일</span><input type="date" id="ib_date"></label><label class="ibht"><span>성별</span><select id="ib_sex" onchange="ibSexSet(this.value)"><option value="m">남성</option><option value="f">여성</option></select></label></div>
     <div class="ibf" id="ibForm"></div></div>
     <div class="ibrow"><img id="ibPrev" alt="올린 사진" hidden onclick="ibShow(this.src)"><span id="ibPhMsg" class="muted" aria-live="polite"></span><span id="ibEd" hidden><button class="btn icb" title="삭제" aria-label="삭제" data-ic="del" onclick="delInbody(ibEid)">삭제</button><button class="btn icb" title="수정 취소" aria-label="수정 취소" data-ic="x" onclick="ibEditEnd()">취소</button></span></div>
   </div>
@@ -1929,7 +1929,7 @@ async function saveEdit(){
 /* ===== ③ 인바디 ===== */
 let ibOpen=null; // 펼친 지표
 function initInbody(){
-  $('ib_date').value=today();$('ibForm').innerHTML=IB.map(([k,l,u])=>`<label><span${l.length>5?' class="ibl"':''}>${l}</span><span class="ibx"><input type="number" inputmode="decimal" step="0.1" id="ib_${k}" aria-label="${l}${u?` (${u})`:''}">${u?`<i>${u}</i>`:''}</span></label>`).join(''); // 이름 옆에 칸 · 단위는 칸 안 오른쪽
+  $('ib_date').value=today();$('ibForm').innerHTML=[['ht','키','cm'],...IB].map(([k,l,u])=>`<label><span${l.length>5?' class="ibl"':''}>${l}</span><span class="ibx"><input type="number" inputmode="decimal" step="0.1" id="ib_${k}" aria-label="${l}${u?` (${u})`:''}">${u?`<i>${u}</i>`:''}</span></label>`).join(''); // 이름 옆에 칸 · 단위는 칸 안 오른쪽
   $('ibForm').oninput=ibEst;$('ibForm').onchange=e=>ibPad(e.target); // 65 → 65.0
 }
 /* 키(m)²: 그 기록의 키 → 그날까지 가장 가까운 키(없으면 그 뒤 첫 키) → 지난 기록의 체중÷BMI. 키는 기록마다 저장(나이 들며 바뀔 수 있음) */
@@ -1950,7 +1950,8 @@ const ibFill=r=>{const o={...r};if(r.bmi==null){const b=ibBmi(r);if(b!=null){o.b
 const ibAp=(k,r)=>(k==='score'&&r.est)||(k==='bmi'&&r.estB)?'≈':'';
 function ibPad(e){if(e.value!==''&&ibDec(e.id.slice(3))&&Number.isInteger(+e.value))e.value=(+e.value).toFixed(1);}
 function ibEst(){const r={};IB.forEach(([k])=>{const v=$('ib_'+k).value;if(v!=='')r[k]=+v;});r.date=$('ib_date').value||today();if($('ib_ht').value!=='')r.ht=+$('ib_ht').value;const b=ibBmi(r);$('ib_bmi').placeholder=b==null?'':'≈'+b.toFixed(1);const s=ibScore(r);$('ib_score').placeholder=s==null?'':'≈'+s;} // 점수 칸에 흐리게
-function ibSexTgl(){const fv=SG0?fatVal():DB.settings.fatG;DB.settings.ibSex=DB.settings.ibSex==='f'?'m':'f';save();ibEst();fatFill(fv);renderBody();}
+function ibSexSet(v){ // 성별은 설정에 한 번만 저장 (종합 평가·점수·체지방률 목표의 기준)
+  const fv=SG0?fatVal():DB.settings.fatG;DB.settings.ibSex=v==='f'?'f':'m';save();ibEst();fatFill(fv);renderBody();}
 /* 측정 이력의 수정: 값을 위 입력칸으로 불러와 고친 뒤 저장. 삭제는 수정 중에만 */
 let ibEid=null;
 function ibEdit(id){const r=DB.inbody.find(x=>x.id===id);if(!r)return;ibEditEnd();ibEid=id;$('ib_date').value=r.date;
@@ -2096,7 +2097,7 @@ function ibEval(L){
 const IB_ADD=10,IB_CMAX=60; // 유산소 제안: 하루 +10분, 합계 60분까지만
 const cgSum=C=>C.reduce((a,c)=>a+(+c.min||0),0);
 function renderEval(L){const E=ibEval(L),c=$('ibEvC');c.hidden=!E;if(!E)return;
-  $('ibEvD').innerHTML=`${E.z.date.slice(2)} · <button class="ibsx" title="남성 · 여성 기준 바꾸기" onclick="ibSexTgl()">${E.fem?'여성':'남성'} 기준</button>`;
+  $('ibEvD').innerHTML=`${E.z.date.slice(2)} · ${E.fem?'여성':'남성'} 기준`;
   const done=DB.settings.ibAdj===E.z.id,can=E.cut&&cgSum(cardioGoals())+IB_ADD<=IB_CMAX;
   $('ibEv').innerHTML=`<b class="ibet">${E.t}</b><ul class="ibeb">${E.b.map(x=>`<li>${x}</li>`).join('')}</ul>`
     +(E.goal?`<div class="ibeg"><span class="muted">목표</span><span>${E.goal}</span></div>`:'')
@@ -2111,7 +2112,7 @@ async function ibApply(){if(SG0)return toast('설정을 수정 중이에요. 먼
   setS({ibAdj:E.z.id});cgSave(C);renderBody();toast('유산소 목표에 적용됨');}
 function renderBody(){
   const L=DB.inbody.map(ibFill).sort((a,b)=>a.date.localeCompare(b.date));
-  ibHtFill();
+  ibHtFill();$('ib_sex').value=DB.settings.ibSex==='f'?'f':'m';
   renderEval(L);
   // 지표 한 줄: 이름 · 최근 값 · 직전 대비 · 작은 그래프 / 누르면 큰 그래프 (하나만 펼침)
   const cols=['#4f8cff','#ff8a4c','#2ecc71','#c56cf0','#f5a623','#00cec9','#ff5c5c','#a3cb38','#8d99ae'];
@@ -2121,7 +2122,7 @@ function renderBody(){
     const df=q=>+((+ibN(k,z[k]))-(+ibN(k,q[k]))).toFixed(1),d=n>1?df(p[n-2]):null,dt=df(p[0]); // 보이는 숫자끼리 뺀 값
     const cls=x=>!x||g===0?'':(x*g>0?'up':'down'),sg=x=>x==null?'–':(x>0?'+':'')+ibN(k,x),c=cls(d);
     return `<div class="hr ibk${op?' op open':''}" role="button" aria-expanded="${op}" onclick="ibToggle('${k}')"><div class="n${l.length>5?' ibnl':''}">${l}</div><span class="ibv"><b>${es}${ibN(k,z[k])}</b><i>${u}</i></span><b class="ibd ${c}">${sg(d)}</b><span>${spark(pts,false,c==='up'?'var(--ok)':c==='down'?'var(--bad)':'var(--sub)')}</span><span class="hchev">›</span></div>`
-      +(op?`<div class="hdet"><div class="ibdl muted"><span>${n>1?`최초(${p[0].date}) 대비 <b class="${cls(dt)}">${sg(dt)}</b>${u?' '+u:''}`:`측정 1회 (${z.date})`}</span>${p.some(x=>k==='score'&&x.est)?`<button class="ibsx" title="남성 · 여성 기준 바꾸기" onclick="ibSexTgl()">≈ 추정 · ${DB.settings.ibSex==='f'?'여성':'남성'} 기준</button>`:''}</div>${lineChart([{name:l,color:cols[i],pts}],{h:180,unit:u,yr:1,dec:ibDec(k),w:Math.max(280,Math.min(640,innerWidth-70))})}</div>`:'');};
+      +(op?`<div class="hdet"><div class="ibdl muted"><span>${n>1?`최초(${p[0].date}) 대비 <b class="${cls(dt)}">${sg(dt)}</b>${u?' '+u:''}`:`측정 1회 (${z.date})`}</span>${p.some(x=>k==='score'&&x.est)?`<span>≈ 추정 · ${DB.settings.ibSex==='f'?'여성':'남성'} 기준</span>`:''}</div>${lineChart([{name:l,color:cols[i],pts}],{h:180,unit:u,yr:1,dec:ibDec(k),w:Math.max(280,Math.min(640,innerWidth-70))})}</div>`:'');};
   const rows=IBG.map(([t,ks])=>{const h=IB.map((m,i)=>ks.includes(m[0])?row(m,i):'').join('');return h?`<div class="ibg${ks.includes(ibOpen)?' op':''}"><span class="ibgt">${t}</span>${h}</div>`:'';}).join(''); // 왼쪽에 묶음 이름 · 펼친 그래프는 전체 폭
   $('ibKpi').innerHTML=rows?`<div class="hhd ibk"><span class="ibgh">구분</span><span>지표</span><span>최근</span><span>직전 대비</span><span>추세</span></div>`+rows:'<p class="muted">측정 기록 입력 필요</p>';
   const TB=IB.filter(([k])=>k!=='waist'||L.some(x=>x.waist!=null)); // 허리둘레는 적은 기록이 있을 때만 칸을 보임
@@ -3618,7 +3619,7 @@ const HELP={
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
  mark:{t:'루틴 분석 보는 법',l:['<b>성장 · 정체 · 퇴보</b> : 최근 3주(또는 5회) 동안 상승 · 유지 · 하락','<b>3/7</b> : 세트/회수 충족 운동 3회 / 무게 올리기까지 필요한 연속 7회']},
  gym:{t:'추천 종목 바꾸기',l:['<b>운동 방법</b> : 없는 종목은 [내 종목 등록{plus}] 누름','<b>운동 방법</b> : 지금 하는 종목에 체크({chk})','<b>설정</b> : ‘루틴에 체크한 종목만’ 켜기 → 체크한 종목만 추천','<b>설정</b> : 일부 종목 별도 세팅 → 그 종목만 회수 · 세트를 다르게 유지<br>(무게에서 ‘유지’를 고르면 무게도 올리지 않음)']},
- ib:{t:'인바디 기록하기',l:['<b>인바디</b> → 측정일과 결과지 숫자 입력 → 저장({save}) 누름 (없는 값은 빈 칸)','결과지 사진 : 카메라({camera}) 누름 → 숫자 자동 입력 → 확인 후 저장','같은 날 나눠 입력하면 하나로 합침 (예 : 체중 · 허리둘레 먼저)','키는 지난번 값이 자동 입력, 바뀌었으면 수정','BMI · 인바디점수를 비워 두면 앱이 계산 (≈ 표시)','<b>종합 평가</b> : 체지방률 목표까지 줄일 지방 · 늘릴 근육 표시<br>유산소 제안은 [적용]을 눌러야 반영','체지방률 목표 변경 : <b>설정</b> → 근력 목표','지표를 누르면 큰 그래프 표시','고치기 · 삭제 : 측정 이력의 수정({edit}) 누름']},
+ ib:{t:'인바디 기록하기',l:['<b>인바디</b> → 측정일과 결과지 숫자 입력 → 저장({save}) 누름 (없는 값은 빈 칸)','결과지 사진 : 카메라({camera}) 누름 → 숫자 자동 입력 → 확인 후 저장','같은 날 나눠 입력하면 하나로 합침 (예 : 체중 · 허리둘레 먼저)','성별 · 키는 지난번 값이 자동 입력, 바뀌었으면 수정','BMI · 인바디점수를 비워 두면 앱이 계산 (≈ 표시)','<b>종합 평가</b> : 체지방률 목표까지 줄일 지방 · 늘릴 근육 표시<br>유산소 제안은 [적용]을 눌러야 반영','체지방률 목표 변경 : <b>설정</b> → 근력 목표','지표를 누르면 큰 그래프 표시','고치기 · 삭제 : 측정 이력의 수정({edit}) 누름']},
  back:{t:'백업하기',l:['서버에 저장, 매일 자동 백업 (최근 7일치)','기록이 사라졌을 때 : <b>설정</b> → 데이터 관리 → [서버 백업에서 되살리기] 누름','따로 보관할 때 : [백업 파일 내보내기] 누름']},
  faq:{t:'자주 묻는 질문',l:['<b>새 화면이 안 보임</b> → 앱을 완전히 닫고 다시 열기','<b>휴대폰과 PC 기록이 다름</b> → 인터넷 연결 확인 후 새로고침','<b>입력한 숫자와 다르게 보임</b> → 운동 무게 · 분은 반올림해 정수로 표시, 저장은 입력한 값 그대로 (47.5 → 48)<br>인바디 체중은 소수점 1자리로 표시','<b>탭 순서 변경</b> → 탭을 길게 눌러 이동 (<b>설정</b>에서 원복)']}};
 const hTx=x=>x.replace(/\[([^\]]+)\]/g,'<span class="hbt">$1</span>').replace(/\(?\{(\w+)\}\)?/g,(m,k)=>m[0]==='('?`<span class="hib">${ic(k)}</span>`:ic(k));
