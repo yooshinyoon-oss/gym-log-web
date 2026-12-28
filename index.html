@@ -195,9 +195,10 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   /* 종목별 이력 목록 */
   .hsec{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:6px 0 4px}
   .hsec .sico{width:22px;height:22px}.hsec .sico svg{width:20px;height:20px}
-  .hhd,.hr{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px 66px;gap:6px;align-items:center}
-  .hhd{font-size:11px;color:var(--sub);padding:0 4px 5px;border-bottom:1.5px solid var(--line2)} /* 선 기준(원칙/2-화면-숫자.md): 제목 밑 1.5px --line2 · 묶음 사이 1px --linem · 줄 사이 1px --line */
-  .hr{padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+  .hhd,.hr{--s:110px;display:grid;grid-template-columns:minmax(0,1fr) var(--s) var(--s) var(--s);gap:0;align-items:center} /* 칸 배치 기준: 오른쪽 끝 사이 간격 = --s 로 모두 같게 */
+  .hhd>span:nth-child(n+2),.hr>span:nth-child(n+2):not(.hchev){text-align:right;justify-self:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .hhd{font-size:11px;color:var(--sub);padding:0 18px 5px 4px;border-bottom:1.5px solid var(--line2)} /* 선 기준(원칙/2-화면-숫자.md): 제목 밑 1.5px --line2 · 묶음 사이 1px --linem · 줄 사이 1px --line */
+  .hr{padding:7px 18px 7px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
   .hr:hover{background:var(--hover)}.hr.open{background:var(--hover)}
   .hr .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hr .s{font-size:11px;color:var(--sub);font-weight:400}
@@ -208,8 +209,8 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .hgh .hchev{position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:16px;transition:transform .15s}
   .hgh.op .hchev{transform:translateY(-50%) rotate(90deg)}.hgh.op{border-bottom:1.5px solid var(--line2)}
   .hdet{background:var(--field);border:1px solid var(--line);border-radius:10px;margin:6px 0 10px;padding:10px}
-  .hdet .chips{margin:0 0 6px}
-  @media (max-width:640px){.hhd,.hr{grid-template-columns:minmax(0,1fr) 84px 52px 62px;gap:4px}.hr{font-size:12px}}
+  .hdet .chips{margin:0 0 6px}.hdet th:first-child,.hdet td:first-child{padding-left:0;white-space:nowrap}.hdet th:last-child,.hdet td:last-child{text-align:right;padding-right:0}
+  @media (max-width:640px){.hhd,.hr{--s:67px;grid-template-columns:minmax(0,1fr) 60px var(--s) var(--s)}.hr{font-size:12px}}
   #toast.act.on{pointer-events:auto;display:flex;align-items:center;gap:14px}
   #toast button{background:none;border:none;color:var(--link);font-weight:600;font-size:14px;cursor:pointer;padding:2px 0}
   /* 기록 목록: ↑ 순서 · 길게 눌러 선택 */
@@ -304,8 +305,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .swarn{background:rgba(245,166,35,.14);border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5}
   #modal p{white-space:pre-line}
   /* 복사(날짜 줄 오른쪽) · 붙여넣기(입력 날짜 왼쪽) */
-  .cpb{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);width:28px;height:26px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
-  .gact:not(:empty) + .cpb{margin-left:6px}
+  .btn.sm.rgo{padding:3px 10px;font-size:12px;margin:0 0 0 6px;flex:none} /* [기록으로]: 루틴 추천·운동 이력 모두 같은 모양 */.gh .btn.sm.rgo{margin-left:auto}.gact:not(:empty) + .btn.sm.rgo{margin-left:6px}
   .cpb:hover,.pst:hover{color:var(--txt);border-color:var(--sub)}.cpb:active,.pst:active{transform:scale(.94)}
   .cpb svg,.pst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .dtop{display:inline-flex;align-items:center;gap:6px}.sesst{display:inline-flex;align-items:center;gap:6px;font-weight:400}.sesst:empty{display:none}.sesst .btn{white-space:nowrap}.pwrap{position:relative}
@@ -365,20 +365,22 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .ibtop{align-items:center;margin-bottom:8px}.ibtr{margin-left:auto;font-size:14px;display:flex;align-items:center;gap:6px}.ibtop,.ibf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibf label,.ibtop .ibdt,.ibtop .ibht{display:grid;grid-template-columns:67px minmax(0,1fr);flex-direction:row;align-items:center;gap:6px;margin:0;font-size:12.5px;letter-spacing:-.03em}.ibf label>span:first-child,.ibdt>span,.ibht>span:first-child{white-space:nowrap}.ibf label>.ibl{letter-spacing:-.13em}
   .ibtop .ibdt{min-width:0}.ibdt input{width:100%;box-sizing:border-box}.ibdt input{padding-left:8px;padding-right:6px;min-width:0;font-family:inherit;font-size:14px;letter-spacing:-.03em}@media (max-width:640px){.ibdt input{font-size:13px;letter-spacing:-.05em}.ibdt input::-webkit-calendar-picker-indicator{margin-left:2px;padding:0}}.ibx{position:relative;display:block;min-width:0}.ibht select{width:100%;min-width:0;margin:0;height:30px;padding:0 6px;font-size:14px}.ibf input{width:100%;min-width:0;box-sizing:border-box}.ibx input{text-align:right;padding-left:3px;padding-right:31px;appearance:textfield;-moz-appearance:textfield}.ibx input::-webkit-inner-spin-button,.ibx input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ibx i{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;color:var(--sub);pointer-events:none;letter-spacing:0}
   @media (max-width:760px){.ibtop,.ibf{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.ibtop{margin-bottom:6px}}@media (max-width:440px){.ibtr{gap:4px}.ibdt input{position:relative;font-size:12.5px;padding:0 4px;text-align:center}.ibdt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}.ibm{display:none}}@media (max-width:380px){.ibph label{gap:3px}.ibph>span{letter-spacing:-.08em}} /* 좁은 휴대폰: 글씨는 '결과지 사진'만 */
-  .hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 104px 72px 66px 12px;gap:6px}.hr.ibk{font-size:14px;padding:9px 4px}.hr.ibk .n{font-weight:500}.hhd.ibk span:nth-child(3){text-align:right;padding-right:32px}.hhd.ibk span{white-space:nowrap}.hhd.ibk span:nth-child(4){display:flex;justify-content:flex-end}.hhd.ibk span:nth-child(5){text-align:center}
+  .hhd.ibk,.hr.ibk{--u:32px;grid-template-columns:minmax(0,1fr) 92px calc(var(--s) - var(--u)) var(--s) 14px;padding-right:4px}.ibk>.hchev{text-align:right}.hhd.ibk>span:nth-child(2){justify-self:start}.hr.ibk{font-size:14px;padding:9px 4px}.hr.ibk .n{font-weight:500}.hhd.ibk span:nth-child(3){padding-right:var(--u)}.hhd.ibk span{white-space:nowrap}
   .ibv{display:flex;justify-content:flex-end;align-items:baseline;font-variant-numeric:tabular-nums}.ibv b{font-weight:600}.ibv i{font-style:normal;font-size:11px;color:var(--sub);width:28px;margin-left:4px}.ibd{text-align:right;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}.ibd.up{color:var(--ok)}.ibd.down{color:var(--bad)}
   .hhd.ibk{position:relative;padding-left:64px;border-bottom:1.5px solid var(--line2)}.ibgh{position:absolute;left:0;top:0;width:56px;text-align:center}
   .ibg{position:relative;border-bottom:1px solid var(--linem)}.ibg:last-child{border-bottom:0}.ibg .hr{margin-left:60px}.ibg>.hr:last-child{border-bottom:0}
   .ibgt{position:absolute;left:0;top:0;bottom:0;width:56px;white-space:nowrap;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.35;color:var(--sub)}.ibg.op .ibgt{bottom:auto;height:42px}
   .ibk .hchev{color:var(--sub);font-size:16px;transition:transform .15s}.ibk.op .hchev{transform:rotate(90deg)}.ibdl{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}.ibdl b.up{color:var(--ok)}.ibdl b.down{color:var(--bad)}
-  @media (max-width:640px){.hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 74px 44px 62px 8px;gap:3px}.hr.ibk .n.ibnl{letter-spacing:-.1em}.hhd.ibk{padding-left:56px}.ibg .hr{margin-left:54px;padding-left:2px;padding-right:2px}.ibgt,.ibgh{width:46px}.ibgt{font-size:11.5px;letter-spacing:-.08em}.ibv i{margin-left:3px}.hr.ibk{font-size:13px}.hr.ibk .n,.hhd.ibk{letter-spacing:-.05em}}
-  .ibt th,.ibt td{white-space:nowrap}.ibt th{border-bottom:1.5px solid var(--line2)}.ibt tr:last-child td{border-bottom:0}.ibt th{line-height:1.3;vertical-align:bottom}@media (min-width:901px){.ibt th br{display:none}}@media (max-width:640px){.ibt{font-size:12px}.ibt th{font-size:11px;letter-spacing:-.05em}.ibt th,.ibt td{padding-left:2px;padding-right:3px;letter-spacing:-.03em}.iby{display:none}.ibt .icb,.ibt .icn{min-width:22px;width:22px;padding:0;margin:0}}@media (max-width:380px){.ibt{font-size:11.5px}.ibt th{font-size:10.5px}.ibt th,.ibt td{padding-left:1px;padding-right:2px;letter-spacing:-.05em}.ibt .icb,.ibt .icn{min-width:20px;width:20px}.ibt svg{width:16px;height:16px}}.ibt td .btn{vertical-align:middle} /* 휴대폰은 연도 앞 두 자리 생략 */
+  @media (max-width:640px){.hhd.ibk,.hr.ibk{--s:64px;--u:31px;grid-template-columns:minmax(0,1fr) 71px calc(var(--s) - var(--u)) var(--s) 10px;padding-right:2px}.hr.ibk .n.ibnl{letter-spacing:-.1em}.hhd.ibk{padding-left:56px}.ibg .hr{margin-left:54px;padding-left:2px;padding-right:2px}.ibgt,.ibgh{width:46px}.ibgt{font-size:11.5px;letter-spacing:-.08em}.ibv i{margin-left:3px}.hr.ibk{font-size:13px}.hr.ibk .n,.hhd.ibk{letter-spacing:-.05em}}
+  .ibt{table-layout:fixed}.ibt .ibc0{width:92px}.ibt .ibc9{width:44px}.ibt.ph .ibc9{width:72px}.ibt .icb,.ibt .icn{min-width:30px;width:30px;padding:0;margin:0}.ibt td:last-child{text-align:right}.ibt th:first-child,.ibt td:first-child{padding-left:0}.ibt th:last-child,.ibt td:last-child{padding-right:0}
+  @media (max-width:640px){.ibt{min-width:312px}.ibt .ibc0{width:36px}.ibt .ibc9{width:24px}.ibt.ph .ibc9{width:46px}}
+  .ibt th,.ibt td{white-space:nowrap}.ibt th{border-bottom:1.5px solid var(--line2)}.ibt tr:last-child td{border-bottom:0}.ibt th{line-height:1.3;vertical-align:bottom}@media (min-width:901px){.ibt th br{display:none}}@media (max-width:640px){.ibt{font-size:12px}.ibt th{font-size:11px;letter-spacing:-.05em}.ibt th,.ibt td{padding-left:2px;padding-right:3px;letter-spacing:-.03em}.iby{display:none}.ibt .icb,.ibt .icn{min-width:22px;width:22px;padding:0;margin:0}}@media (max-width:380px){.ibt{font-size:11.5px}.ibt th{font-size:10.5px}.ibt th,.ibt td{padding-left:1px;padding-right:2px;letter-spacing:-.05em}.ibt .icb,.ibt .icn{min-width:20px;width:20px}}.ibt td .btn{vertical-align:middle} /* 휴대폰은 연도 앞 두 자리 생략 */
   .ibt th:not(:first-child),.ibt td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
   .ibsx{background:none;border:0;padding:0 2px;color:var(--link);font:inherit;font-size:11.5px;letter-spacing:-.03em;cursor:pointer;text-decoration:underline}
   .ibrow{display:flex;align-items:center;gap:8px;margin-top:8px}.ibrow:not(:has(img:not([hidden]),#ibPhMsg:not(:empty))){display:none} /* 사진 미리보기 · 진행 안내 (있을 때만) · 카메라와 저장은 측정일 줄 오른쪽(.ibtop) */
   .ibph{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ibph label{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0;min-height:32px;cursor:pointer;white-space:nowrap;color:var(--txt)}.ibph>span{font-size:12px;font-weight:400;letter-spacing:-.04em}.ibph label svg{width:20px;height:20px}
   #ibEd{flex:none;display:inline-flex;gap:4px}#ibEd[hidden]{display:none}#ibEd .icb{min-width:26px;width:26px}
-  @media (max-width:380px){.hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 64px 44px 62px 8px}.hhd.ibk{padding-left:53px}.ibg .hr{margin-left:51px}} /* 좁은 휴대폰: 숫자 칸 여백을 줄여 지표 이름 자리 확보 */
+  @media (max-width:380px){.hhd.ibk{padding-left:53px}.ibg .hr{margin-left:51px}} /* 좁은 휴대폰: 숫자 칸 여백을 줄여 지표 이름 자리 확보 */
   #ibEv{word-break:keep-all}.ibet{display:block;font-size:15px;margin:0 0 6px}.ibeb{margin:0 0 8px;padding-left:16px;font-size:13.5px;line-height:1.55}.ibeg,.ibea{display:flex;align-items:baseline;gap:10px;font-size:13.5px;line-height:1.5;margin-top:4px}.ibeg>.muted,.ibea>.muted{flex:none;font-size:12.5px}.ibea{align-items:center;border-top:1px solid var(--linem);margin-top:10px;padding-top:10px}.ibea .btn{margin-left:auto;flex:none}
   .ibtr .icb{width:auto!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important}@media (min-width:761px){.ibw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibtop,.ibf{display:contents}}@media (max-width:380px){.ibx input{font-size:13px!important;letter-spacing:-.04em;padding-right:27px!important}#ib_bmi,#ib_bmr{padding-right:33px!important}}
   #ib_bmi+i{font-size:9.5px;letter-spacing:-.05em;right:5px}
@@ -482,11 +484,11 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 .sgxl:empty{display:none}
 @media(min-width:760px){.sgg{grid-template-columns:repeat(4,1fr)}.sgw{grid-column:span 2}}@media(max-width:374px){.tmg{column-gap:4px}.tmm{gap:4px}.tmg span{font-size:12px}.tmg .tmc{letter-spacing:-.09em}}@media(min-width:520px){.tmg{grid-template-columns:auto minmax(0,auto) minmax(60px,1fr);column-gap:10px;letter-spacing:0}.tmm{gap:10px}} /* 가운데 칸: 왼쪽 끝은 스트레칭=유산소, 오른쪽 끝은 유산소=고르는 칸에 맞춤 */@media(max-width:359px){.sgg{grid-template-columns:1fr}}
 .sgadd{color:var(--link)!important;background:transparent!important;width:24px!important;min-width:24px!important;height:32px}.sgadd svg{width:24px;height:24px}.sgi:disabled{cursor:default}.sgi.on{color:var(--link);box-shadow:inset 0 0 0 1.5px var(--link)}
-.nwk .rgo{display:none} /* 다음 주는 '기록으로' 숨김 (그날이 되면 이번 주 쪽에 나옴) */
+
 .nwkh{display:flex;align-items:center;gap:6px;margin:16px 0 4px;padding:10px 2px 6px;border-top:1.5px solid var(--linem);font-weight:700;font-size:16px;cursor:pointer}
   .rt .rd{font-weight:600;font-size:13.5px;min-width:62px}
   .rt .rty{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--accs3);color:var(--link)}
-  .rt .rst{margin-left:auto;font-size:12px;color:var(--sub);display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}.rt .rgo{margin-left:6px;padding:3px 10px;font-size:12px}
+  .rt .rst{margin-left:auto;font-size:12px;color:var(--sub);display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
   .rt .offb{font:inherit;font-size:11px;padding:2px 8px;margin-left:6px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--sub);cursor:pointer}.rt .offb:hover{color:var(--txt)}
   .rt ol{margin:6px 0 0;padding-left:0;list-style:none;font-size:13.5px;line-height:1.75}
   .rt a.rn{color:var(--txt);font-weight:600;text-decoration:none}.rt a.rn[data-n]{cursor:pointer}
@@ -519,7 +521,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .pc .pmn i,.pc .psb i{font-style:normal;color:var(--txt);opacity:.6;font-weight:700;margin:0 -1px} /* 점 양옆을 좁혀 4글자도 한 줄 · 점은 조금 밝게 */
   .pc .pz{color:var(--sub);font-weight:400;font-size:11.5px}.pc small{font-size:9px;color:var(--sub);margin-top:auto}
   .pc.plan{background:color-mix(in srgb,var(--link) 9%,var(--card))}.pc.plan .pmn,.pc.plan .psb{opacity:.75}.pc .ph .pt{opacity:.8;font-size:10px;letter-spacing:-.6px} /* 날짜 옆 운동 시간 (괄호 안, '약' 없이) */.pc .ph{white-space:nowrap}
-  .gh[data-d],.rt[data-d]{scroll-margin-top:72px}.flash{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px;transition:outline-color .3s}
+  .rt[data-d]{scroll-margin-top:72px}.gh[data-d]{scroll-margin-top:116px}.flash{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px;transition:outline-color .3s}
   .pc.fut{background:var(--card);cursor:default}.pc.fut>*{opacity:.35}.pc.tod{box-shadow:inset 0 0 0 1.5px var(--acc)}.pc:disabled{cursor:default}
   .pm{display:grid;grid-template-columns:auto auto auto 1fr;gap:4px 4px;margin:12px 0 6px;font-size:13px}.pm .w{color:var(--warn)}.pm .gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);margin-right:5px}#set input,#set select{padding:3px 8px;font-size:14px;height:30px;box-sizing:border-box} /* 설정 입력칸 = 운동 기록 입력칸 높이(30px) */
 .seg{padding:2px!important;height:30px;box-sizing:border-box}.seg button{padding:0 4px!important;height:24px;line-height:24px}
@@ -552,9 +554,18 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .vt.vf.vx{width:100%;table-layout:fixed}.vt.vf.vx tr.vr td:first-child{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;line-height:1.45} /* 종목 이름은 한 줄 · 넘치면 … */.vt.vx tr.vr td:nth-child(7) .vdt{vertical-align:-1px}.vlg{white-space:nowrap}.vlg.vtop{float:right;font-size:11.5px;color:var(--sub);line-height:1;margin-top:5px}.vlg .vdt{width:7px;height:7px;margin:0 2px 0 4px;vertical-align:0}.vlg .vdt:first-child{margin-left:0}
   /* 정체 종목 표: 주당 세트수 표(vf) 모양 + 종목 칸은 남는 너비, 긴 이름은 두 줄로 */
   .vt.vf.vx{max-width:440px}
+  /* 표 칸 배치(원칙/2-화면-숫자.md): 카드 너비를 다 쓰고, 마지막 칸은 카드 오른쪽 끝, 나머지 칸은 오른쪽 끝 사이가 모두 같은 간격(--s). --p = 숫자가 칸 가운데쯤 오게 하는 오른쪽 여백 */
+  .tip>[data-k="vol"],.tip>[data-k="ex"]{container-type:inline-size}
+  .vppw{container-type:inline-size}.vt.vpp{width:100%;table-layout:fixed;--f:30px;--s:clamp(48px,calc((100cqw - 72px)/5.5),160px);--p:max(4px,calc(var(--s)/2 - 26px))}@container (min-width:480px){.vt.vpp{--f:56px}}.vpp .v0{width:var(--f)}.vpp .vs{width:var(--s)}
+  .vt.l.vpp tr>:nth-child(n){text-align:right!important;padding-left:0;padding-right:var(--p);position:relative}.vt.l.vpp tr>:first-child:nth-child(n){padding-right:calc(var(--f) - 26px)}.vt.l.vpp tr>:last-child:nth-child(n){padding-right:0;white-space:normal}.vt.vpp .arw{position:absolute;margin:0;right:calc(var(--p)/2 - 9px)} /* 밀기 = 왼쪽 끝 · 가운데 칸은 같은 간격(주당 세트수 표와 세로줄 맞춤) · 반영 종목 = 남는 너비, 오른쪽 끝 */
+  .tip .vt.vf.vw{max-width:none;--s:calc((100cqw - 72px)/5.5);--p:max(2px,calc(var(--s)/2 - 16px))}
+  .tip .vt.vf.vx{max-width:none;--s:clamp(28px,calc((100cqw - 213px)/6.5),90px);--p:max(1px,calc(var(--s)/2 - 13px))}
+  .tip .vt.vf.vf col:nth-child(n){width:var(--s)!important}.tip .vt.vf.vf col:first-child:nth-child(n){width:auto!important}.tip .vt.vf.vf col:last-child:nth-child(n){width:calc(var(--s) - var(--p))!important}
+  .tip .vt.vf.vf tr.vr td:nth-child(n+2):nth-child(n):nth-child(n),.tip .vt.vf.vf .vh2 th:nth-child(n):nth-child(n):nth-child(n){text-align:right!important;padding-left:0!important;padding-right:var(--p)!important;white-space:nowrap}
+  .tip .vt.vf.vf tr.vr td:last-child:nth-child(n):nth-child(n):nth-child(n),.tip .vt.vf.vf .vh2 th:last-child:nth-child(n):nth-child(n):nth-child(n){padding-right:0!important}
   .vt.vx col.x2,.vt.vx col.x3,.vt.vx col.xr,.vt.vx col.x4{width:28px!important}.vt.vx col.x5{width:34px!important}.vt.vf.vx .vh2 th:nth-child(-n+5){letter-spacing:-.4px} /* 숫자 칸 5개 간격 동일 (오른쪽 끝 28px 간격) */
   .vt.vx col.x2.x2,.vt.vx col.x4.x4{width:var(--xk,27px)!important}.vt.vx col.x3.x3,.vt.vx col.x5.x5{width:27px!important}.vt.vx col.xr.xr{width:28px!important}.vt.vx col.x6.x6{width:32px!important}.vt.vx col.x7.x7{width:24px!important} /* 정체 종목: 숫자·상태·계획 사이 보이는 간격 동일 (약 14px) · Kg 칸은 소수점 있으면 37px */
-  .vt.vf.vx tr.vr td:nth-child(5){box-shadow:inset 3px 0 0 var(--field)}.vt.vf.vx tr.vr td:nth-child(6){box-shadow:6px 0 0 0 color-mix(in srgb,var(--link) 7%,transparent)}.vt.vf.vx .vh2 th:nth-child(4){box-shadow:inset 0 -1.5px 0 var(--line2),inset 3px 0 0 var(--field)}.vt.vf.vx .vh2 th:nth-child(5){box-shadow:inset 0 -1.5px 0 var(--line2),6px 0 0 0 color-mix(in srgb,var(--link) 7%,transparent)} /* 제목 밑줄(inset 0 -1.5px) 유지 */.vt.vf.vx .vh1 th:nth-child(3){box-shadow:inset 3px 0 0 var(--field),6px 0 0 0 color-mix(in srgb,var(--link) 7%,transparent)} /* 이번주 변경 배경: 왼쪽 3px 안으로, 오른쪽 6px 밖으로 → 좌우 여백 같게 */
+  .vt.vf.vx tr.vr td:nth-child(5){box-shadow:inset 3px 0 0 var(--field)}.vt.vf.vx .vh2 th:nth-child(4){box-shadow:inset 0 -1.5px 0 var(--line2),inset 3px 0 0 var(--field)}.vt.vf.vx .vh2 th:nth-child(5){box-shadow:inset 0 -1.5px 0 var(--line2)} /* 제목 밑줄(inset 0 -1.5px) 유지 */.vt.vf.vx .vh1 th:nth-child(3){box-shadow:inset 3px 0 0 var(--field)} /* 이번주 변경 배경: 왼쪽 3px 안으로 · 제목과 아래 줄의 너비 같게 */
   .vt.vf.vx .vh2 th:nth-child(-n+5):nth-child(n),.vt.vf.vx tr.vr td:nth-child(n+2):nth-child(-n+6):nth-child(n){padding-right:3px!important}
   .vt.vf.vx .vh2 th:nth-child(n+6):nth-child(n),.vt.vf.vx tr.vr td:nth-child(n+7):nth-child(n){padding-left:0!important;padding-right:0!important}.vt.vf.vx .vh2 th:nth-child(7):nth-child(n),.vt.vf.vx tr.vr td:nth-child(8):nth-child(n){text-align:left!important;padding-left:3px!important}
   .vt.vf.vx .vh2 th:nth-child(-n+5),.vt.vf.vx tr.vr td:nth-child(n+2):nth-child(-n+6){padding-left:0!important;padding-right:4px!important;text-align:right!important;white-space:nowrap}
@@ -636,6 +647,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .hlp summary::after{content:'▾';margin-left:auto;color:var(--sub);font-weight:400;transform:rotate(-90deg);transition:transform .15s}.hlp[open] summary::after{transform:none}
   .hlp ol,.hlp ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.7}.hlp p{margin:-4px 0 12px;font-size:12.5px;line-height:1.6}.hlp p.hst{margin:0 0 4px;font-size:13.5px;font-weight:600}.hic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-bottom:14px;font-size:13px}@media(min-width:700px){.hic{grid-template-columns:repeat(4,minmax(0,1fr))}}.hic span{display:flex;align-items:center;gap:8px;min-width:0}.hic i{flex:none;width:20px;text-align:center;font-style:normal;font-size:16px;line-height:20px}.hic svg{flex:none;color:var(--link)}.hib,.hbt{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;border:1px solid var(--line2);border-radius:6px;background:var(--bg);line-height:1.2;position:relative;top:-1px}.hib{border:none;background:none;margin:0 1px 0 3px;color:var(--link)}.hbt{padding:2px 7px;margin:0 1px;font-size:12.5px;font-weight:600}.hib .ic,.hbt .ic{width:15px;height:15px;top:0}.hib .ic{width:18px;height:18px}.hlp li::marker{color:var(--sub)}
   .vadv{color:var(--warn)} /* 주당 세트수: 10세트를 채우는 방법 */
+  svg.ic.i-up.i-up{width:20px!important;height:20px!important} /* 위로 화살표: 운동 기록·운동 이력 모두 같은 크기 */
 </style>
 </head>
 <body>
@@ -1167,6 +1179,12 @@ function wireDateCtl(el,onChange){
   show();return {show,get};}
 let topDate=null;
 function showDow(){const d=$('wDate').value||today(),t=d===today();if(topDate)topDate.show();$('inTitle').textContent=t?'오늘 운동 입력':'운동 입력';}
+/* 날이 바뀐 뒤 앱을 다시 보면 오늘로 돌아옴 (지난 날짜에 잘못 저장하지 않게) · 입력 중이거나 운동 중·수정 중이면 그대로 두고 다음에 다시 확인 */
+let dayNow=today();const showHead=()=>{$("today").textContent=dLabel(today());};
+function dayRoll(){const t=today();if(dayNow===t)return;showHead();const x=draftData();
+  if(SESS||editId||x.L.length||x.C.length||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;
+  dayNow=t;if(($('wDate').value||t)!==t)$('wDate').value=t;$('wDate').onchange();render();}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayRoll();});addEventListener('focus',dayRoll);setInterval(dayRoll,6e4);
 /* 운동 이력 날짜 → 운동 기록 탭으로 이동 (빠진 운동 추가) */
 function goDate(d){
   if(selG)return;
@@ -1392,25 +1410,27 @@ function paintGd(d){const n=(d.querySelector('.nm').value||'').trim();d.classLis
 function autoMu(d){paintGd(d);const s=d.querySelector('.mu');if(!s)return;const n=ckKey(d);if(!n){s.classList.add('na');if(!d.dataset.mum)s.value='';return;}
   s.classList.remove('na');if(!d.dataset.mum){const l=lastOf(n),p=PRESET[n];s.value=l&&!isCardio(l)?l.muscle:p?p[0]:'';}paintMu(d);}
 function paintMu(d){const s=d.querySelector('.mu');if(s)s.style.setProperty('--mc',MCOL[s.value]||'#8a94a6');paintSum(d);} // 부위가 바뀌면 요약 줄 태그도
-/* 하루 기록 복사(운동 이력 > 날짜별 ⧉) → 붙여넣기(운동 기록 날짜 왼쪽 📋): 입력 줄로 채워서 고친 뒤 저장 */
+/* 지난 기록 다시 쓰기: 운동 이력 > 날짜별 [기록으로] = 오늘 입력 줄에 바로 채움 · 운동 기록의 📋 = 최근 운동한 날에서 골라 채움 */
 /* 슈퍼세트 짝 표시: ㄴ자로 꺾인 선, 위(메인 운동)와 오른쪽(짝 운동) 양 끝에 화살표 */
-const ICO_COPY='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC.copy+'</svg>';
 const ICO_PASTE='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC.paste+'</svg>';
-let copied=LS('gymlog.copy');
-function copyDay(d){const l=DB.workouts.filter(w=>w.date===d);if(!l.length)return;
-  copied={date:d,records:clone(l)};LS('gymlog.copy',copied);
-  toast(`${md(d)} (${dow(d)}) ${nEx(l)}종목 복사됨 · 운동 기록에서 📋로 붙여넣기`);}
+LS('gymlog.copy',null); // 예전 '복사한 날' 자료 정리
+function dayToLog(d){const l=DB.workouts.filter(w=>w.date===d),t=today();if(!l.length)return;
+  document.querySelector('nav button[data-t="log"]').click();
+  if(($('wDate').value||t)!==t){$('wDate').value=t;$('wDate').onchange();}
+  const have=new Set(SLs().map(ckKey).concat([...$('lines').children].map(ckKey)).filter(Boolean)),n=fillLines(l.filter(w=>!have.has(w.name))); // 이미 입력 줄에 있는 종목은 다시 넣지 않음
+  const ln=nm=>SLs().reverse().find(x=>ckKey(x)===nm);l.forEach(w=>{const b=w.ss&&l.find(x=>x.name===w.ss&&x.ss===w.name);if(b&&w.name<b.name&&!have.has(w.name)&&!have.has(b.name))ssLink(ln(w.name),ln(b.name));}); // 그날의 슈퍼세트 짝도 그대로
+  renderSS();saveDraft();scrollTo(0,0);
+  toast(n?`${md(d)} (${dow(d)}) 기록 ${n}건 오늘 입력 줄에 넣음 · 고친 뒤 저장`:'이미 모두 입력 줄에 있음');}
 function togglePaste(e){e&&e.stopPropagation();const m=$('pasteMenu');if(m.classList.contains('on')){m.classList.remove('on');return;}
   const cur=$('wDate').value||today(),days=[...new Set(DB.workouts.map(w=>w.date))].filter(d=>d!==cur).sort().reverse().slice(0,8);
   const lab=d=>{const l=DB.workouts.filter(w=>w.date===d);const t=autoTargets(l).join(' + ');return `${md(d)} (${dow(d)})${t?' · '+esc(t):''}`;};
   const item=(d,src,txt)=>`<button class="pmi" onclick="pasteDay('${d}','${src}')">${txt}</button>`;
   let h='';
-  if(copied&&copied.records.length){const t=autoTargets(copied.records).join(' + ');h+=`<div class="pmh">복사한 날</div>`+item(copied.date,'copy',`${md(copied.date)} (${dow(copied.date)})${t?' · '+esc(t):''} <span class="muted">${nEx(copied.records)}종목</span>`);}
   h+=`<div class="pmh">최근 운동한 날</div>`+(days.length?days.map(d=>item(d,'db',lab(d))).join(''):'<div class="muted" style="padding:6px 10px">기록 없음</div>');
   m.innerHTML=h;m.classList.add('on');}
 document.addEventListener('click',e=>{const m=$('pasteMenu');if(m&&m.classList.contains('on')&&!e.target.closest('#pasteMenu'))m.classList.remove('on');});
 function pasteDay(d,src){$('pasteMenu').classList.remove('on');
-  const recs=src==='copy'&&copied?copied.records:DB.workouts.filter(w=>w.date===d);if(!recs.length)return;
+  const recs=DB.workouts.filter(w=>w.date===d);if(!recs.length)return;
   const n=fillLines(recs);
   toast(`${md(d)} (${dow(d)}) 기록 ${n}건 입력 줄에 넣음 · 고친 뒤 저장`);}
 function fillLines(recs){
@@ -1665,6 +1685,8 @@ function renderToday(){calcPRS();
   $('todaySum').textContent=(tg.length?`[${tg.join(' + ')}]`:'')+(S.length?`${tg.length?' · ':''}근력 ${nEx(S)}종목 ${S.reduce((a,w)=>a+w.sets.length,0)}세트`:'')
     +(C.length?` · 유산소 ${mint(cm)}분${ck?` ${fmt(ck)}km`:''}`:'');
   $('recTitle').textContent=d===today()?'오늘 기록':`${d.slice(5).replace('-','/')} (${dow(d)}) 기록`;
+  if(l.length&&d<today()){ // 지난 날짜: 목록 대신 요약 한 줄 (목록·수정·삭제는 운동 이력에서)
+    $('todayAct').innerHTML=`<button type="button" class="lnk" onclick="goHist('${d}')">운동 이력에서 보기 ›</button>`;$('todayList').innerHTML='';return;}
   $('todayAct').innerHTML=gAct('t');
   $('todayList').innerHTML=l.length?wTable(l,'t',true):'<p class="muted">아직 기록이 없음</p>';
   wireEdit();
@@ -1817,7 +1839,7 @@ function renderAll(){calcPRS(); // 날짜별 기록 (날짜 누르면 운동 기
     wireEdit();return;}
   $('allList').innerHTML=(days.length?wHeadTable(days.slice(0,allN).flatMap(d=>byD[d])):'')+(days.slice(0,allN).map(d=>{const g='h:'+d;
     const tg=autoTargets(byD[d]).join(' + ');
-    return `<h3 class="gh" data-d="${d}"><a class="dl" onclick="goDate('${d}')" title="이 날짜에 운동 추가">${dLabel(d)} · ${esc(tg)} <span class="go">›</span></a><span class="dsum">${daySum(byD[d])}</span><span class="gact">${gAct(g)}</span><button class="cpb" onclick="copyDay('${d}')" title="이 날 기록 복사" aria-label="이 날 기록 복사">${ICO_COPY}</button></h3>${wTable(byD[d],g)}`;
+    return `<h3 class="gh" data-d="${d}"><a class="dl" onclick="goDate('${d}')" title="이 날짜에 운동 추가">${dLabel(d)} · ${esc(tg)} <span class="go">›</span></a><span class="dsum">${daySum(byD[d])}</span><span class="gact">${gAct(g)}</span><button type="button" class="btn sm rgo" onclick="dayToLog('${d}')" title="이 날 기록을 오늘 입력 칸에 채우기">기록으로</button></h3>${wTable(byD[d],g)}`;
   }).join('')||'<p class="muted">기록 없음</p>')
     +(days.length>allN?`<div class="row" style="justify-content:center"><button class="btn sec" onclick="allN+=30;renderAll()">더 보기 (${days.length-allN}일 더)</button></div>`:'');
   wireEdit();
@@ -2127,7 +2149,7 @@ function renderBody(){
   const rows=IBG.map(([t,ks])=>{const h=IB.map((m,i)=>ks.includes(m[0])?row(m,i):'').join('');return h?`<div class="ibg${ks.includes(ibOpen)?' op':''}"><span class="ibgt">${t}</span>${h}</div>`:'';}).join(''); // 왼쪽에 묶음 이름 · 펼친 그래프는 전체 폭
   $('ibKpi').innerHTML=rows?`<div class="hhd ibk"><span class="ibgh">구분</span><span>지표</span><span>최근</span><span>직전 대비</span><span>추세</span></div>`+rows:'<p class="muted">측정 기록 입력 필요</p>';
   const TB=IB.filter(([k])=>k!=='waist'||L.some(x=>x.waist!=null)); // 허리둘레는 적은 기록이 있을 때만 칸을 보임
-  $('ibTable').innerHTML=L.length?`<div style="overflow-x:auto"><table class="ibt"><tr><th>날짜</th>${TB.map(x=>`<th>${(IBTH[x[0]]||x[1]).replace(/\|/g,'<br>')}</th>`).join('')}<th></th></tr>${L.slice().reverse().map(r=>`<tr><td><span class="iby">${r.date.slice(0,2)}</span>${r.date.slice(2)}</td>${TB.map(([k])=>`<td>${ibAp(k,r)}${ibN(k,r[k])}</td>`).join('')}<td style="white-space:nowrap">${r.photo?`<button class="btn icn" style="color:var(--link)" title="결과지 사진 보기" aria-label="결과지 사진 보기" onclick="ibShow('${esc(ibSrc(r.photo))}')">${ic('camera')}</button>`:''}<button class="btn icb" title="수정" aria-label="수정" onclick="ibEdit('${r.id}')">${ic('edit')}</button></td></tr>`).join('')}</table></div>`:'';
+  $('ibTable').innerHTML=L.length?`<div style="overflow-x:auto"><table class="ibt${L.some(r=>r.photo)?' ph':''}"><colgroup><col class="ibc0">${TB.map(()=>'<col>').join('')}<col class="ibc9"></colgroup><tr><th>날짜</th>${TB.map(x=>`<th>${(IBTH[x[0]]||x[1]).replace(/\|/g,'<br>')}</th>`).join('')}<th></th></tr>${L.slice().reverse().map(r=>`<tr><td><span class="iby">${r.date.slice(0,2)}</span>${r.date.slice(2)}</td>${TB.map(([k])=>`<td>${ibAp(k,r)}${ibN(k,r[k])}</td>`).join('')}<td style="white-space:nowrap">${r.photo?`<button class="btn icn" style="color:var(--link)" title="결과지 사진 보기" aria-label="결과지 사진 보기" onclick="ibShow('${esc(ibSrc(r.photo))}')">${ic('camera')}</button>`:''}<button class="btn icb" title="수정" aria-label="수정" onclick="ibEdit('${r.id}')">${ic('edit')}</button></td></tr>`).join('')}</table></div>`:'';
 }
 function ibToggle(k){ibOpen=ibOpen===k?null:k;renderBody();}
 
@@ -2264,7 +2286,7 @@ function renderAna(){ // 2주 패턴은 이번 주 계획(WKP)이 필요해서 r
   if(A.stalls.length||A.prog.length)tip(A.stalls.length?'bad':'ok',`<b>정체 종목</b> <div data-k="ex"></div>`); // 정체·성장을 표 하나로 (fillRefl이 채움)
   if(S.goal==='fat'&&A.ms['유산소'].freq<2)tip('warn',`<b>목표(체지방 감량) 대비:</b> 유산소가 주 ${fmt(A.ms['유산소'].freq)}회. 근력운동 후 20~30분 유산소 주 3회 이상 추가 권장.`);
   const sps=totalSets/A.dayList.length;if(sps>30)tip('warn',`세션당 평균 ${fmt(sps,0)}세트로 많음. 운동 시간이 길면 집중도 저하 · 25세트 내외로 조정 권장.`);
-  if(pull&&push/pull>1.3)tip('warn',`<b>밀기/당기기 비율</b> <span class="muted">(권장 1:1)</span><table class="vt l vpp"><tr><th>밀기</th><th>당기기</th><th>비율</th><th>금주</th><th>반영 종목</th></tr><tr><td>${fmt(push)}</td><td>${fmt(pull)}</td><td><b style="color:var(--warn)">${fmt(push/pull)}:1</b><span class="arw">→</span></td><td data-k="pp"></td><td data-k="ppx"></td></tr></table>`); // 맨 아래 · 금주 칸은 fillRefl이 채움
+  if(pull&&push/pull>1.3)tip('warn',`<b>밀기/당기기 비율</b> <span class="muted">(권장 1:1)</span><div class="vppw"><table class="vt l vpp"><colgroup><col class="v0"><col class="vs"><col class="vs"><col class="vs"><col></colgroup><tr><th>밀기</th><th>당기기</th><th>비율</th><th>금주</th><th>반영 종목</th></tr><tr><td>${fmt(push)}</td><td>${fmt(pull)}</td><td><b style="color:var(--warn)">${fmt(push/pull)}:1</b><span class="arw">→</span></td><td data-k="pp"></td><td data-k="ppx"></td></tr></table></div>`); // 맨 아래 · 금주 칸은 fillRefl이 채움
   $('anaTips').innerHTML=T.join('')||'<div class="tip ok">현재 루틴 균형 양호 · 점진적 과부하 꾸준히 유지!</div>';
   ANAREF={low,high,lowF,ago,fq:Object.fromEntries(MUSCLES.map(m=>[m,A.ms[m].freq])),none,stalls:A.stalls,regs:A.regs||[],prog:A.prog,keeps:A.keeps||[],ready:A.ready||{},ms:Object.fromEntries(MUSCLES.map(m=>[m,A.ms[m].wSets])),cf:A.ms['유산소'].freq};fillRefl(); // 이번 주 반영 줄은 renderWeek 계획으로 채움
 }
@@ -3623,12 +3645,12 @@ function restoreDraft(){const x=LS('gymlog.draft');if(!x||!((x.L||[]).length||(x
 ['lines'].forEach(b=>{const el=$(b);if(!el)return;el.addEventListener('input',()=>{saveDraft();if(SESS){SESS.last=Date.now();LS('gymlog.sess',SESS);}});el.addEventListener('change',saveDraft);el.addEventListener('click',e=>{if(e.target.closest('.del'))saveDraft();});});
 
 /* ===== 사용 가이드 ===== t=제목, o=번호 순서, l=줄 목록, n=맨 밑 주석, s=[작은 제목, 줄 목록] · 글 안의 {edit}=아이콘, [글자]=버튼 모양 (버튼 이름이 바뀌면 여기도 고치기) */
-let HICO=[['plus','추가'],['minus','세트 지우기'],['edit','수정'],['del','삭제'],['save','저장'],['x','취소 (저장 안 함)'],['copy','그날 기록 복사'],['paste','다른 날 기록 붙여넣기'],['clock','휴식 타이머 시작'],['bell','알람 방식 변경'],['box','완료 체크'],['bolt','슈퍼세트 짝'],['up','위로 이동'],['close','닫기 (접기)'],['cal','날짜 선택'],['book','운동 방법 보기'],['camera','사진 등록'],['🏆','최고 기록']]; // 맨 위 '아이콘 설명' [아이콘, 뜻] · 두 개씩 짝 (휴대폰 2칸, PC 4칸)
+let HICO=[['plus','추가'],['minus','세트 지우기'],['edit','수정'],['del','삭제'],['save','저장'],['x','취소 (저장 안 함)'],['paste','다른 날 기록 붙여넣기'],['clock','휴식 타이머 시작'],['bell','알람 방식 변경'],['box','완료 체크'],['bolt','슈퍼세트 짝'],['up','위로 이동'],['close','닫기 (접기)'],['cal','날짜 선택'],['book','운동 방법 보기'],['camera','사진 등록'],['🏆','최고 기록']]; // 맨 위 '아이콘 설명' [아이콘, 뜻] · 두 개씩 짝 (휴대폰 2칸, PC 4칸)
 const HELP={
  start:{t:'처음 시작하기',o:1,l:['<b>설정</b> → 목표 설정의 수정({edit}) 누름','운동 시간 · 유산소 목표 · 근력 목표 · 회복 일수 확인','저장({save}) 누름 → 루틴 추천에 바로 반영'],n:'※ 운동 시간 : ① 근력운동 전 → ② 근력운동 → ③ 근력운동 후 순서<br>Walking · Running 시간은 유산소 목표에서 변경'},
  plan:{t:'추천 루틴 쓰기',o:1,l:['<b>루틴 분석</b> → 아래쪽 이번 주 루틴 확인','원하는 날의 [기록으로] 누름 → <b>운동 기록</b>에 종목 자동 입력','안 할 종목은 삭제({del}) 누름, 운동하면서 세트마다 완료({box}) 체크','쉬는 날은 [휴식] 누름 → 그날 운동은 뒤의 빈 날로 이동'],n:'※ 추천 루틴을 쓰지 않고 직접 기록도 가능 (3. 운동 기록하기 참고)',
   s:['추천 원리',['<b>시간</b> : ‘운동 시간’의 ② 근력운동 시간을 넘지 않게 종목과 세트를 채움','<b>양</b> : 부위마다 일주일에 10~20세트, 모자라면 많은 부위에서 덜어 고르게 맞추고 ‘주당 세트수’ 아래에 채우는 방법을 제언','<b>회복</b> : 같은 부위는 회복 일수만큼 쉰 뒤 다시 추천','<b>균형</b> : 밀기와 당기기를 1.3 : 1 이하로 맞춤 (10세트 채우기가 먼저)','<b>증량</b> : 회수를 먼저 늘리고, 세트/회수 충족 운동이 정한 횟수만큼 연속되면 무게를 올림','<b>점검</b> : 최근 3주(또는 5회) 1RM · 볼륨으로 성장 · 정체 · 퇴보 판단']]},
- log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> → 운동명 입력 또는 ▼로 선택 (지난 기록 자동 입력)','무게 · 회수 · 세트 확인, 다르면 수정<br><b style="color:var(--warn)">주황색 칸</b> : 이번에 올릴 무게나 회수 (목표는 세트 위에 표시)','한 세트 끝날 때마다 완료({box}) 체크','[모두 저장] 누름 (체크했으면 <b>체크한 세트만</b> 저장)','운동 시간도 재려면 [{play}운동 시작] → [{stop}운동 종료] (저장까지 한 번에)<br>운동 종료를 안 눌러도 30분 동안 입력이 없으면 마지막 입력 기준으로 시간 자동 계산 · 저장']},
+ log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> → 운동명 입력 또는 ▼로 선택 (지난 기록 자동 입력)','지난 운동을 다시 할 때 : <b>운동 이력</b> → 그날의 [기록으로] 누름 → 오늘 입력 칸에 자동 입력','지난 날짜를 고르면 그날은 요약만 표시, 목록 · 수정 · 삭제는 [운동 이력에서 보기] 누름<br>날이 바뀌면 자동으로 오늘 날짜로 돌아옴 (입력 중이거나 운동 중이면 유지)','무게 · 회수 · 세트 확인, 다르면 수정<br><b style="color:var(--warn)">주황색 칸</b> : 이번에 올릴 무게나 회수 (목표는 세트 위에 표시)','한 세트 끝날 때마다 완료({box}) 체크','[모두 저장] 누름 (체크했으면 <b>체크한 세트만</b> 저장)','운동 시간도 재려면 [{play}운동 시작] → [{stop}운동 종료] (저장까지 한 번에)<br>운동 종료를 안 눌러도 30분 동안 입력이 없으면 마지막 입력 기준으로 시간 자동 계산 · 저장']},
  rest:{t:'휴식 타이머',l:['세트 완료({box}) 체크 → 휴식 시간 자동 시작','직접 시작 : 화면 아래 시계({clock}) 누름','시간 조절 : [−15] [+15] 누름','알람 방식 : 종({bell}) 누름 → 소리 · 진동({vib}) · 끔({belloff}) 전환','타이머 끄기 : 정지({stop}) 누름','휴대폰 화면이 꺼지면 소리가 안 날 수 있음']},
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
  mark:{t:'루틴 분석 보는 법',l:['<b>성장 · 정체 · 퇴보</b> : 최근 3주(또는 5회) 동안 상승 · 유지 · 하락','<b>3/7</b> : 세트/회수 충족 운동 3회 / 무게 올리기까지 필요한 연속 7회']},
