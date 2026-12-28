@@ -196,13 +196,13 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .hsec{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:6px 0 4px}
   .hsec .sico{width:22px;height:22px}.hsec .sico svg{width:20px;height:20px}
   .hhd,.hr{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px 66px;gap:6px;align-items:center}
-  .hhd{font-size:11px;color:var(--sub);padding:0 4px 5px;border-bottom:1px solid var(--line)}
+  .hhd{font-size:11px;color:var(--sub);padding:0 4px 5px;border-bottom:1.5px solid var(--line2)} /* 선 기준(원칙/2-화면-숫자.md): 제목 밑 1.5px --line2 · 묶음 사이 1px --linem · 줄 사이 1px --line */
   .hr{padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
   .hr:hover{background:var(--hover)}.hr.open{background:var(--hover)}
   .hr .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hr .s{font-size:11px;color:var(--sub);font-weight:400}
   .hr svg{display:block}
-  .hr.hgh{position:relative;padding:9px 18px 9px 4px;font-size:14px}.hr.hgh .n small{font-weight:400;color:var(--sub);font-size:11.5px;margin-left:2px}
+  .hr:has(+.hgh),.hr.hgh:not(.op){border-bottom-color:var(--linem)}.hdet th{border-bottom:1.5px solid var(--line2)}.hr.hgh{position:relative;padding:9px 18px 9px 4px;font-size:14px}.hr.hgh .n small{font-weight:400;color:var(--sub);font-size:11.5px;margin-left:2px}
   .hgh .gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);margin-right:6px;vertical-align:1px}
   .hgh .gpct{grid-column:2 / span 2;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
   .hgh .hchev{position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:16px;transition:transform .15s}
@@ -284,7 +284,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   table.wt td{border-bottom:none}
   table.wt .hd th{border-bottom:none;box-shadow:inset 0 -1.5px 0 var(--line2)}
   table.wt tr.actr td,table.wt tr.edr td{border-bottom:none}
-  #allList h3.gh{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+  #allList h3.gh{border-top:1px solid var(--linem);padding-top:12px;margin-top:10px}
   #allList table.whd + h3.gh{border-top:none;padding-top:0}
   @media (min-width:600px) and (hover:hover){table.wt tr.wr:not(.sel):hover td{background:var(--hover)}}
   /* 입력 카드 제목 옆 날짜: ‹ 11/11 (수) › */
@@ -368,7 +368,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 104px 72px 66px 12px;gap:6px}.hr.ibk{font-size:14px;padding:9px 4px}.hr.ibk .n{font-weight:500}.hhd.ibk span:nth-child(3){text-align:right;padding-right:32px}.hhd.ibk span{white-space:nowrap}.hhd.ibk span:nth-child(4){display:flex;justify-content:flex-end}.hhd.ibk span:nth-child(5){text-align:center}
   .ibv{display:flex;justify-content:flex-end;align-items:baseline;font-variant-numeric:tabular-nums}.ibv b{font-weight:600}.ibv i{font-style:normal;font-size:11px;color:var(--sub);width:28px;margin-left:4px}.ibd{text-align:right;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;color:var(--sub)}.ibd.up{color:var(--ok)}.ibd.down{color:var(--bad)}
   .hhd.ibk{position:relative;padding-left:64px;border-bottom:1.5px solid var(--line2)}.ibgh{position:absolute;left:0;top:0;width:56px;text-align:center}
-  .ibg{position:relative;border-bottom:1.5px solid var(--line2)}.ibg:last-child{border-bottom:0}.ibg .hr{margin-left:60px}.ibg>.hr:last-child{border-bottom:0}
+  .ibg{position:relative;border-bottom:1px solid var(--linem)}.ibg:last-child{border-bottom:0}.ibg .hr{margin-left:60px}.ibg>.hr:last-child{border-bottom:0}
   .ibgt{position:absolute;left:0;top:0;bottom:0;width:56px;white-space:nowrap;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.35;color:var(--sub)}.ibg.op .ibgt{bottom:auto;height:42px}
   .ibk .hchev{color:var(--sub);font-size:16px;transition:transform .15s}.ibk.op .hchev{transform:rotate(90deg)}.ibdl{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}.ibdl b.up{color:var(--ok)}.ibdl b.down{color:var(--bad)}
   @media (max-width:640px){.hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 74px 44px 62px 8px;gap:3px}.hr.ibk .n.ibnl{letter-spacing:-.1em}.hhd.ibk{padding-left:56px}.ibg .hr{margin-left:54px;padding-left:2px;padding-right:2px}.ibgt,.ibgh{width:46px}.ibgt{font-size:11.5px;letter-spacing:-.08em}.ibv i{margin-left:3px}.hr.ibk{font-size:13px}.hr.ibk .n,.hhd.ibk{letter-spacing:-.05em}}
@@ -379,7 +379,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .ibph{flex:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.ibph label{display:inline-flex;flex-direction:row;align-items:center;gap:4px;margin:0;min-height:32px;cursor:pointer;white-space:nowrap;color:var(--txt)}.ibph>span{font-size:12px;font-weight:400;letter-spacing:-.04em}.ibph label svg{width:20px;height:20px}
   #ibEd{flex:none;display:inline-flex;gap:4px}#ibEd[hidden]{display:none}#ibEd .icb{min-width:26px;width:26px}
   @media (max-width:380px){.hhd.ibk,.hr.ibk{grid-template-columns:minmax(0,1fr) 64px 44px 62px 8px}.hhd.ibk{padding-left:53px}.ibg .hr{margin-left:51px}} /* 좁은 휴대폰: 숫자 칸 여백을 줄여 지표 이름 자리 확보 */
-  #ibEv{word-break:keep-all}.ibet{display:block;font-size:15px;margin:0 0 6px}.ibeb{margin:0 0 8px;padding-left:16px;font-size:13.5px;line-height:1.55}.ibeg,.ibea{display:flex;align-items:baseline;gap:10px;font-size:13.5px;line-height:1.5;margin-top:4px}.ibeg>.muted,.ibea>.muted{flex:none;font-size:12.5px}.ibea{align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.ibea .btn{margin-left:auto;flex:none}
+  #ibEv{word-break:keep-all}.ibet{display:block;font-size:15px;margin:0 0 6px}.ibeb{margin:0 0 8px;padding-left:16px;font-size:13.5px;line-height:1.55}.ibeg,.ibea{display:flex;align-items:baseline;gap:10px;font-size:13.5px;line-height:1.5;margin-top:4px}.ibeg>.muted,.ibea>.muted{flex:none;font-size:12.5px}.ibea{align-items:center;border-top:1px solid var(--linem);margin-top:10px;padding-top:10px}.ibea .btn{margin-left:auto;flex:none}
   .ibtr .icb{width:auto!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important}@media (min-width:761px){.ibw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibtop,.ibf{display:contents}}@media (max-width:380px){.ibx input{font-size:13px!important;letter-spacing:-.04em;padding-right:27px!important}#ib_bmi,#ib_bmr{padding-right:33px!important}}
   #ib_bmi+i{font-size:9.5px;letter-spacing:-.05em;right:5px}
   .ibtop .icb{min-width:26px;width:26px;flex:none}
@@ -457,7 +457,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   /* 운동 시간 · 이번 주 루틴 */
   .durw{display:flex;align-items:center;gap:6px;font-size:13px;margin:-2px 0 8px;flex-wrap:wrap}.durw:empty{display:none}
   .durw input{width:68px;padding:4px 8px;font-size:14px}
-  .rt{border-top:1px solid var(--line);padding:10px 2px}
+  .rt{border-top:1px solid var(--linem);padding:10px 2px}
   .rt.today{background:var(--accs);border-radius:8px;border-top-color:transparent;padding:10px 6px;margin:0 -4px} /* 배경 상자는 넓히되 글자는 다른 날과 같은 위치 */
   .rt .rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sgbox{border:0;margin:0;padding:0;min-width:0}.sgbox:disabled select,.sgbox:disabled input{opacity:.75;cursor:default}.sgbox:disabled button{cursor:default} /* 잠겨도 아이콘(+·🗑)은 또렷하게 · 누르기만 막음 */
@@ -476,14 +476,14 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 .sgnt{font-weight:400;font-size:12px;white-space:nowrap;letter-spacing:-.03em}.tmg{display:grid;grid-template-columns:auto minmax(0,1fr) 33px;gap:8px 5px;align-items:center;letter-spacing:-.05em;font-size:12.5px;color:var(--sub)}.tmr{display:contents}.tmm{display:flex;align-items:center;gap:5px;min-width:0}.tmm>:last-child{margin-left:auto}.tml,.tms{white-space:nowrap;flex:none}.tmc{min-width:0}#tmPreC{text-align:right}#tmPostC{margin-right:auto}.tmm select{width:clamp(66px,calc(100vw - 306px),120px);flex:none;min-width:0;margin:0;padding-left:8px;padding-right:18px;text-align:right;text-align-last:right}#tmPostC~select{margin-left:0}.tmg .r{text-align:right}.tmc,.tmn{color:var(--text)}.tmn{white-space:nowrap;font-variant-numeric:tabular-nums}.tmsum{color:var(--link);font-weight:600}
 .sgw{grid-column:1/-1}.sgx,.sgxl{grid-column:1/-1}.sgx>span{white-space:normal;line-height:1.2}
 .sgxr,.sgxh,.sgxi{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px 48px 24px;gap:6px;align-items:center}
-.sgxh{margin:4px 0 2px;font-size:12.5px;color:var(--sub)}.sgxh>b{font-weight:400;color:var(--text)}.sgxh>span{text-align:right;padding-right:20px}
+.sgxh{margin:4px 0 6px;padding-bottom:4px;border-bottom:1.5px solid var(--line2);font-size:12.5px;color:var(--sub)}.sgxh>b{font-weight:400;color:var(--text)}.sgxh>span{text-align:right;padding-right:20px}
 .sgxr select{text-align:right;text-align-last:right}
 .sgxi{padding:4px 0;border-bottom:1px solid var(--line)}.sgxi>span{text-align:right;padding-right:20px;white-space:nowrap}.sgxi>b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgxi .btn{margin:0;width:24px;min-width:0;padding:0;justify-self:center}.sgxr>*{margin:0}
 .sgxl:empty{display:none}
 @media(min-width:760px){.sgg{grid-template-columns:repeat(4,1fr)}.sgw{grid-column:span 2}}@media(max-width:374px){.tmg{column-gap:4px}.tmm{gap:4px}.tmg span{font-size:12px}.tmg .tmc{letter-spacing:-.09em}}@media(min-width:520px){.tmg{grid-template-columns:auto minmax(0,auto) minmax(60px,1fr);column-gap:10px;letter-spacing:0}.tmm{gap:10px}} /* 가운데 칸: 왼쪽 끝은 스트레칭=유산소, 오른쪽 끝은 유산소=고르는 칸에 맞춤 */@media(max-width:359px){.sgg{grid-template-columns:1fr}}
 .sgadd{color:var(--link)!important;background:transparent!important;width:24px!important;min-width:24px!important;height:32px}.sgadd svg{width:24px;height:24px}.sgi:disabled{cursor:default}.sgi.on{color:var(--link);box-shadow:inset 0 0 0 1.5px var(--link)}
 .nwk .rgo{display:none} /* 다음 주는 '기록으로' 숨김 (그날이 되면 이번 주 쪽에 나옴) */
-.nwkh{display:flex;align-items:center;gap:6px;margin:16px 0 4px;padding:10px 2px 6px;border-top:1.5px solid var(--line2);font-weight:700;font-size:16px;cursor:pointer}
+.nwkh{display:flex;align-items:center;gap:6px;margin:16px 0 4px;padding:10px 2px 6px;border-top:1.5px solid var(--linem);font-weight:700;font-size:16px;cursor:pointer}
   .rt .rd{font-weight:600;font-size:13.5px;min-width:62px}
   .rt .rty{font-size:12px;padding:1px 8px;border-radius:10px;background:var(--accs3);color:var(--link)}
   .rt .rst{margin-left:auto;font-size:12px;color:var(--sub);display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}.rt .rgo{margin-left:6px;padding:3px 10px;font-size:12px}
@@ -567,8 +567,8 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .rt .rf{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
   /* 운동 방법 */
   .gsr{width:auto;flex:1 1 180px;max-width:260px;padding:6px 10px;font-size:13.5px;margin-left:auto}
-  .gsec{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--txt);padding:0 4px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .gsec .muted{font-size:12.5px}
+  .gsec{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--txt);padding:0 4px;border-bottom:1px solid var(--linem);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .gsec .muted{font-size:12.5px}.grw:has(+.gsec),.gcard:has(+.gsec){border-bottom-color:var(--linem)}
   .gsec .gdot{width:8px;height:8px;border-radius:50%;background:var(--mc);flex:none;margin-right:2px}
   .gsec .chev{margin-left:auto;color:var(--sub);font-size:16px;width:12px;text-align:center;transition:transform .15s}
   .gsec.op{border-bottom:1.5px solid var(--line2)}.gsec.op .chev{transform:rotate(90deg)}
@@ -3179,7 +3179,7 @@ function rePair(P){if(!DB.settings.ss&&!P.recov)planCost(P);if(!DB.settings.ss||
     if(pb){const k=RK.findIndex(r=>r.n===pb.n);if(k>0)RK.unshift(...RK.splice(k,1));}
     WKC[d+'|'+x.n]=[...RK,...(P.wkc0[x.n]||[]).filter(r=>!E.some(y=>y.n===r.n))];});
   planCost(P);}
-/* 원칙과 우선순위: 루틴-원칙.md (고치면 tests/routine-check.html로 점검)
+/* 원칙과 우선순위: 원칙/3-루틴분석.md (고치면 tests/routine-check.html로 점검)
    이번 주 부위별 세트(완료 + 계획, 보조 부위는 0.5)를 10~20세트에 맞추고, 하루 근력 시간은 목표 안으로
    1) 20세트 넘는 부위 → 뒤쪽 날부터 세트 줄임  2) 근력 목표 시간을 넘는 날 → 세트 많은 부위부터 줄임
    3) 모자란 부위 채우기 → 세트를 주고받아 고르게 → 남는 시간 채우기 */
@@ -3209,7 +3209,7 @@ function tuneWeek(FP,days,strMin,xu){const vm=n=>{const m=ssMus(n);return m?mBas
     for(const lim of [P.items.length,1]){while(P.items.length>lim){const c=P.items[P.items.length-1];P.items.pop();addV(c.n,-(c.tot?1:c.sets));}
       for(const sets of [...new Set([capS(n),2])]){const x={n,sets,s0:0,tot:false,rec:!DB.workouts.some(w=>w.name===n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj:'복근 추가'};
         P.items.push(x);addV(n,sets);rePair(P);if(P.smin<=strMin)return;P.items.splice(P.items.indexOf(x),1);addV(n,-sets);rePair(P);}}});
-  // 3) 원칙(루틴-원칙.md) 순서대로 맞추기: 채우기 → 고르게 맞추기 → 남는 시간 채우기 → 다시 맞추기
+  // 3) 원칙(원칙/3-루틴분석.md) 순서대로 맞추기: 채우기 → 고르게 맞추기 → 남는 시간 채우기 → 다시 맞추기
   const done=new Set(DB.workouts.map(w=>guideKey(w.name)||w.name)),AB='복근',TG=MUSCLES.filter(m=>![AB,'유산소'].includes(m));
   const lo=v=>v<VLO-1e-6; // 실제 값으로 판정 (9.5는 부족)
   const sumV=L=>L.reduce((a,m)=>a+(wv[m]||0),0),PR=1.3,ppB=sumV(PUSH)/Math.max(1,sumV(PULL)),keepAdd=(x,t)=>x.adj&&x.adj.includes('추가')?x.adj:t;
