@@ -635,6 +635,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .hlp summary{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}.hlp summary::-webkit-details-marker{display:none}
   .hlp summary::after{content:'▾';margin-left:auto;color:var(--sub);font-weight:400;transform:rotate(-90deg);transition:transform .15s}.hlp[open] summary::after{transform:none}
   .hlp ol,.hlp ul{margin:0 0 12px;padding-left:20px;font-size:13.5px;line-height:1.7}.hlp p{margin:-4px 0 12px;font-size:12.5px;line-height:1.6}.hlp p.hst{margin:0 0 4px;font-size:13.5px;font-weight:600}.hic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-bottom:14px;font-size:13px}@media(min-width:700px){.hic{grid-template-columns:repeat(4,minmax(0,1fr))}}.hic span{display:flex;align-items:center;gap:8px;min-width:0}.hic i{flex:none;width:20px;text-align:center;font-style:normal;font-size:16px;line-height:20px}.hic svg{flex:none;color:var(--link)}.hib,.hbt{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;border:1px solid var(--line2);border-radius:6px;background:var(--bg);line-height:1.2;position:relative;top:-1px}.hib{border:none;background:none;margin:0 1px 0 3px;color:var(--link)}.hbt{padding:2px 7px;margin:0 1px;font-size:12.5px;font-weight:600}.hib .ic,.hbt .ic{width:15px;height:15px;top:0}.hib .ic{width:18px;height:18px}.hlp li::marker{color:var(--sub)}
+  .vadv{color:var(--warn)} /* 주당 세트수: 10세트를 채우는 방법 */
 </style>
 </head>
 <body>
@@ -3178,9 +3179,10 @@ function rePair(P){if(!DB.settings.ss&&!P.recov)planCost(P);if(!DB.settings.ss||
     if(pb){const k=RK.findIndex(r=>r.n===pb.n);if(k>0)RK.unshift(...RK.splice(k,1));}
     WKC[d+'|'+x.n]=[...RK,...(P.wkc0[x.n]||[]).filter(r=>!E.some(y=>y.n===r.n))];});
   planCost(P);}
-/* 개선 제안 반영: 이번 주 부위별 세트(완료 + 계획, 보조 부위는 0.5)를 10~20세트에 맞추고, 하루 근력 시간은 목표 안으로
+/* 원칙과 우선순위: 루틴-원칙.md (고치면 tests/routine-check.html로 점검)
+   이번 주 부위별 세트(완료 + 계획, 보조 부위는 0.5)를 10~20세트에 맞추고, 하루 근력 시간은 목표 안으로
    1) 20세트 넘는 부위 → 뒤쪽 날부터 세트 줄임  2) 근력 목표 시간을 넘는 날 → 세트 많은 부위부터 줄임
-   3) 10세트 안 되는 부위 → 줄였던 종목을 기본 세트(최대 3)까지 되돌리고, 그래도 모자라면 시간 여유 있는 날에 종목 추가 */
+   3) 모자란 부위 채우기 → 세트를 주고받아 고르게 → 남는 시간 채우기 */
 const VLO=10,VHI=20,hiOf=m=>VHI,capS=n=>Math.min(3,repPlan(n).sets); // 종목당 최대 3세트
 function tuneWeek(FP,days,strMin,xu){const vm=n=>{const m=ssMus(n);return m?mBase(m[0]):null;},wv={};
   const addV=(n,s)=>{const m=vm(n);if(m)wv[m]=(wv[m]||0)+s;const m2=secOf(n);if(m2&&m2!==m)wv[m2]=(wv[m2]||0)+s*SEC_W;};
@@ -3207,77 +3209,74 @@ function tuneWeek(FP,days,strMin,xu){const vm=n=>{const m=ssMus(n);return m?mBas
     for(const lim of [P.items.length,1]){while(P.items.length>lim){const c=P.items[P.items.length-1];P.items.pop();addV(c.n,-(c.tot?1:c.sets));}
       for(const sets of [...new Set([capS(n),2])]){const x={n,sets,s0:0,tot:false,rec:!DB.workouts.some(w=>w.name===n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj:'복근 추가'};
         P.items.push(x);addV(n,sets);rePair(P);if(P.smin<=strMin)return;P.items.splice(P.items.indexOf(x),1);addV(n,-sets);rePair(P);}}});
-  // 3) 모자란 부위 채우기: 필요량(10 − 이번 주 세트) → 나눠 담기 → 짝 다시 짓기 → 남는 시간으로 반복
-  //    부위 순서: (밀기:당기기 1.3:1 넘으면 당기기 먼저) → 할 수 있는 날이 적은 부위 → 부족이 큰 부위
-  //    한 번에 1세트씩: ① 이미 있는 종목 +1세트(최대 3) ② 안 되면 종목 추가(분할 날 우선 → 여유 큰 날, 하루 같은 부위 최대 3종목)
-  //    매번 그날 짝을 다시 지어 시간(근력 목표) 안인지 확인 · 모든 부위 10↑ 뒤 남는 시간은 비율이 맞을 때까지 당기기(상한 안)
-  const done=new Set(DB.workouts.map(w=>guideKey(w.name)||w.name));
-  const use=Object.assign(recUse(days[0],days[6]),xu||{});FP.forEach(P=>{if(!P.d)return;const S=use[P.d]=use[P.d]||new Set();P.items.forEach(x=>{const m=vm(x.n);if(m)S.add(m);});}); // 회복 일수 확인용
+  // 3) 원칙(루틴-원칙.md) 순서대로 맞추기: 채우기 → 고르게 맞추기 → 남는 시간 채우기 → 다시 맞추기
+  const done=new Set(DB.workouts.map(w=>guideKey(w.name)||w.name)),AB='복근',TG=MUSCLES.filter(m=>![AB,'유산소'].includes(m));
+  const lo=v=>v<VLO-1e-6; // 실제 값으로 판정 (9.5는 부족)
   const sumV=L=>L.reduce((a,m)=>a+(wv[m]||0),0),PR=1.3,ppB=sumV(PUSH)/Math.max(1,sumV(PULL)),keepAdd=(x,t)=>x.adj&&x.adj.includes('추가')?x.adj:t;
+  // 회복 일수: 기록·다른 주 계획(RU) + 이번 주 다른 날의 지금 종목 (가벼운 회복일은 뺌)
+  const RU=Object.assign(recUse(days[0],days[6]),xu||{});
+  const rBlk=(m,P)=>{const g=RECOV_GAP(m);if(!g)return false;for(const d in RU)if(d!==P.d&&RU[d].has(m)&&dGap(d,P.d)<g)return true;
+    return TP.some(Q=>Q!==P&&dGap(Q.d,P.d)<g&&Q.items.some(x=>vm(x.n)===m));};
+  const daysFor=m=>TP.filter(P=>!rBlk(m,P)),fits=P=>P.smin<=strMin,cnt=(P,m)=>P.items.filter(x=>vm(x.n)===m).length;
+  const NM={},names=m=>NM[m]||(NM[m]=[...new Set([...freqNames(m),...grecOf(m),...(m==='어깨'?['Rear Delt Fly']:[])])].filter(n=>gymOk(n)&&vm(n)===m));
+  const newX=(P,n,sets,adj)=>({n,sets,s0:0,tot:false,rec:!done.has(n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj});
   TP.forEach(rePair);
-  const daysFor=m=>TP.filter(P=>!recBlocked(m,P.d,use));
-  // 마지막 단계(OT)에서만: 하루 최대 2세트까지 근력 시간을 5분 넘겨도 됨
-  let OT=false;const OT_MIN=5,OT_SETS=2;
-  const fits=(P,ds)=>{if(P.smin<=strMin)return true;if(!OT||P.smin>strMin+OT_MIN||(P.ot||0)+ds>OT_SETS)return false;P.ot=(P.ot||0)+ds;return true;};
-  const tryAdd=m=>{const tag=PULL.includes(m)&&(wv[m]||0)>=VLO?'당기기↑':'볼륨↑';
+  // 3-1) 채우기: 모자란 부위에 ① 있는 종목 +1세트 ② 종목 추가(분할 날 우선 → 여유 큰 날, 하루 같은 부위 최대 3종목) · 할 수 있는 날이 적은 부위 먼저
+  const tryAdd=m=>{const tag=PULL.includes(m)&&!lo(wv[m]||0)?'당기기↑':'볼륨↑';
     const c=TP.flatMap(P=>P.items.filter(x=>!x.tot&&vm(x.n)===m&&x.sets<capS(x.n)).map(x=>({P,x}))).sort((a,b)=>a.x.sets-b.x.sets);
-    for(const {P,x} of c){const pa=x.adj;bump(P,x,1,keepAdd(x,tag));rePair(P);if(fits(P,1)){if(P.smin>strMin)x.ot=1;return true;}bump(P,x,-1);x.adj=pa;rePair(P);}
-    const names=[...freqNames(m),...grecOf(m)].filter(gymOk);
-    const ds=daysFor(m).filter(P=>P.items.filter(x=>vm(x.n)===m).length<3).sort((a,b)=>(b.tm&&b.tm.includes(m)?1:0)-(a.tm&&a.tm.includes(m)?1:0)||(a.smin-b.smin));
-    for(const P of ds){const have=new Set(P.items.map(x=>coreName(x.n))),n=names.find(n=>!have.has(coreName(n))&&vm(n)===m&&!(P.cut||[]).includes(n)&&!(P.drop||[]).includes(n));if(!n)continue;
+    for(const {P,x} of c){const pa=x.adj;bump(P,x,1,keepAdd(x,tag));rePair(P);if(fits(P))return true;bump(P,x,-1);x.adj=pa;rePair(P);}
+    const ds=daysFor(m).filter(P=>cnt(P,m)<3).sort((a,b)=>(b.tm&&b.tm.includes(m)?1:0)-(a.tm&&a.tm.includes(m)?1:0)||(a.smin-b.smin));
+    for(const P of ds){const have=new Set(P.items.map(x=>coreName(x.n))),n=names(m).find(n=>!have.has(coreName(n))&&!(P.cut||[]).includes(n)&&!(P.drop||[]).includes(n));if(!n)continue;
       for(const sets of [...new Set([Math.min(capS(n),Math.max(2,Math.ceil(VLO-(wv[m]||0)))),2])]){
-        const x={n,sets,s0:0,tot:false,rec:!done.has(n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj:'볼륨↑ 추가'};
-        P.items.push(x);addV(n,sets);rePair(P);if(fits(P,sets)){if(P.smin>strMin)x.ot=1;(use[P.d]=use[P.d]||new Set()).add(m);return true;}
+        const x=newX(P,n,sets,'볼륨↑ 추가');P.items.push(x);addV(n,sets);rePair(P);if(fits(P))return true;
         P.items.splice(P.items.indexOf(x),1);addV(n,-sets);rePair(P);}}
     return false;};
-  // 3-2) 시간이 모자라 못 채우면: 10세트 넘게 남는 부위(복근 포함)의 세트를 덜어 시간을 만들고 다시 채움
-  //      남는 부위가 많은 쪽부터 1세트씩(2세트 아래면 종목을 뺌) · 덜어 주는 부위·보조 부위도 10세트 아래로는 안 내려감 · 그래도 안 되면 되돌림
-  const lo=v=>Math.round(v)<VLO;
-  const canGive=(x,m,dv)=>{const d=vm(x.n),s2=secOf(x.n);
-    return !x.tot&&d&&d!==m&&s2!==m&&!lo((wv[d]||0)-dv)&&!(s2&&s2!==d&&s2!=='복근'&&lo((wv[s2]||0)-dv*SEC_W));};
-  const trade=m=>{for(const P of TP){const log=[];
-      for(let k=0;k<12;k++){
-        const c=P.items.filter(x=>x.sets>2?canGive(x,m,1):P.items.length>2&&canGive(x,m,x.sets)).sort((a,b)=>(wv[vm(b.n)]||0)-(wv[vm(a.n)]||0)||b.sets-a.sets)[0];
-        if(!c)break;
-        if(c.sets>2){log.push({x:c,pa:c.adj});bump(P,c,-1,keepAdd(c,'볼륨↓'));}
-        else{log.push({x:c,i:P.items.indexOf(c)});P.items.splice(P.items.indexOf(c),1);addV(c.n,-c.sets);(P.cut=P.cut||[]).push(c.n);}
-        rePair(P);if(tryAdd(m))return true;}
-      log.reverse().forEach(o=>{if(o.i===undefined){bump(P,o.x,1);o.x.adj=o.pa;}else{P.items.splice(o.i,0,o.x);addV(o.x.n,o.x.sets);P.cut.splice(P.cut.lastIndexOf(o.x.n),1);}});
-      if(log.length)rePair(P);}
-    return false;};
   for(let k=0;k<150;k++){const pp=sumV(PUSH)>PR*sumV(PULL);
-    let L=MUSCLES.filter(m=>!['복근','유산소'].includes(m)&&lo(wv[m]||0));
+    let L=TG.filter(m=>lo(wv[m]||0));
     if(!L.length){if(!pp)break;L=PULL.filter(m=>(wv[m]||0)+1<=hiOf(m));}
     L.sort((a,b)=>(pp?PULL.includes(b)-PULL.includes(a):0)||daysFor(a).length-daysFor(b).length||(wv[a]||0)-(wv[b]||0));
-    if(!L.some(tryAdd)&&!L.filter(m=>lo(wv[m]||0)).some(trade))break;}
-  // (근력 시간 +5분 허용 단계는 없앰: 목표 시간은 상한)
-  // 4) 그래도 밀기:당기기가 1.3:1을 넘으면 밀기 세트↓ (뒤쪽 날부터, 부위 10세트·종목 2세트 아래로는 안 줄임)
-  for(let k=0;k<40&&sumV(PUSH)>PR*sumV(PULL);k++){
-    const c=[...TP].reverse().flatMap(P=>P.items.filter(x=>!x.tot&&PUSH.includes(vm(x.n))&&x.sets>2&&(wv[vm(x.n)]||0)-1>=VLO).map(x=>({P,x})))
-      .sort((a,b)=>(wv[vm(b.x.n)]||0)-(wv[vm(a.x.n)]||0))[0];
-    if(!c)break;bump(c.P,c.x,-1,keepAdd(c.x,'밀기↓'));}
-  // 5) 남는 근력 시간 채우기: 종목 추가(같은 부위 4→5종목) → 세트 +1 → 종목당 4세트까지
-  //    지키는 것: 근력 목표 시간 안 · 부위당 주 20세트 이하 · 회복 일수 · 밀기:당기기 1.3:1(다른 방법이 없을 때만 넘김)
-  {TP.forEach(rePair);const TAG='시간↑',cnt=(P,m)=>P.items.filter(x=>vm(x.n)===m).length;
-    const okV=(n,m,ds,rx)=>(wv[m]||0)+ds<=hiOf(m)&&(!secOf(n)||secOf(n)===m||(wv[secOf(n)]||0)+ds*SEC_W<=hiOf(secOf(n)))&&(rx||!PUSH.includes(m)||sumV(PUSH)+ds<=PR*sumV(PULL));
-    const own=P=>P.tm||[],musOf=P=>{const o=own(P),r=MUSCLES.filter(m=>m!=='유산소'&&(m==='복근'||o.includes(m)||!recBlocked(m,P.d,use)));
-      return r.sort((a,b)=>(o.includes(b)?1:0)-(o.includes(a)?1:0)||(wv[a]||0)-(wv[b]||0));};
-    const addEx=(P,m,mx,rx)=>{if(cnt(P,m)>=mx)return false;const have=new Set(P.items.map(x=>coreName(x.n)));
-      const n=[...freqNames(m),...grecOf(m)].find(n=>okV(n,m,2,rx)&&gymOk(n)&&vm(n)===m&&!have.has(coreName(n))&&!(P.cut||[]).includes(n)&&!(P.drop||[]).includes(n));if(!n)return false;
-      for(const sets of [...new Set([capS(n),2])]){if(!okV(n,m,sets,rx))continue;
-        const x={n,sets,s0:0,tot:false,rec:!done.has(n),g:Math.max(-1,...P.items.map(x=>x.g??-1))+1,adj:TAG+' 추가'};
-        P.items.push(x);addV(n,sets);rePair(P);if(P.smin<=strMin){(use[P.d]=use[P.d]||new Set()).add(m);return true;}
-        P.items.splice(P.items.indexOf(x),1);addV(n,-sets);rePair(P);}
-      return false;};
-    const addSet=(P,up,rx)=>{for(const x of P.items.filter(x=>!x.tot&&x.sets<capS(x.n)+up&&okV(x.n,vm(x.n),1,rx)).sort((a,b)=>a.sets-b.sets||(wv[vm(a.n)]||0)-(wv[vm(b.n)]||0))){
-        const pa=x.adj;bump(P,x,1,keepAdd(x,TAG));rePair(P);if(P.smin<=strMin)return true;bump(P,x,-1);x.adj=pa;rePair(P);}
-      return false;};
-    const ST=[P=>musOf(P).some(m=>addEx(P,m,m==='복근'?1:4,false)),P=>addSet(P,0,false),P=>musOf(P).some(m=>addEx(P,m,m==='복근'?2:5,false)),P=>addSet(P,1,false),
-      P=>musOf(P).some(m=>addEx(P,m,m==='복근'?2:5,true)),P=>addSet(P,1,true)];
-    for(const f of ST)for(let k=0,go=true;go&&k<40;k++){go=false;[...TP].sort((a,b)=>a.smin-b.smin).forEach(P=>{if(P.smin<strMin&&f(P))go=true;});}}
+    if(!L.some(tryAdd))break;}
+  // 3-2) 고르게 맞추기: 한 날 안에서 '덜기 + 더하기'를 모두 견줘 벌점이 가장 줄어드는 것부터 바꿈 (시간·회복 일수를 지키는 것만)
+  //      벌점 = 20세트 넘음 ≫ 10세트에 모자란 만큼의 네제곱(많이 모자란 부위부터 채워 고르게 됨) ≫ 밀기가 당기기의 1.3배를 넘은 세트
+  const cost=()=>{let c=0;MUSCLES.forEach(m=>{const o=(wv[m]||0)-hiOf(m);if(o>0)c+=1e6*o;});TG.forEach(m=>{const g=VLO-(wv[m]||0);if(g>1e-6)c+=1e3*g**4;});return c+Math.max(0,sumV(PUSH)-PR*sumV(PULL));};
+  const lastAb=x=>vm(x.n)===AB&&TP.reduce((a,P)=>a+cnt(P,AB),0)<2; // 복근은 주 1종목은 남김
+  const gives=P=>P.items.filter(x=>!x.tot).flatMap(x=>{const f=(vm(x.n)===AB?0:2)+(x.adj&&x.adj.includes('추가')?0:.5);
+    return [...(x.sets>2?[{x,k:1,p:f}]:[]),...(lastAb(x)?[]:[{x,k:x.sets,p:f+1}])];});
+  const takes=P=>{const have=new Set(P.items.map(x=>coreName(x.n)));
+    return [...P.items.filter(x=>!x.tot).flatMap(x=>[1,2].filter(k=>x.sets+k<=capS(x.n)+1).map(k=>({x,n:x.n,k,p:x.sets+k>capS(x.n)?3:0}))),
+      ...[...TG,AB].filter(m=>cnt(P,m)<(m===AB?2:4)&&!rBlk(m,P)).flatMap(m=>names(m).filter(n=>!have.has(coreName(n))).flatMap((n,i)=>[...new Set([2,capS(n)])].map(k=>({n,k,p:1+i*.1+((P.tm||[]).includes(m)?0:.5)}))))];};
+  // 아무리 잘 묶어도 이보다 짧아질 수 없는 시간 → 시간에 안 들어갈 후보를 미리 거름 (슈퍼세트 끔 = 정확한 시간)
+  const SRH=DB.settings.ss?ps=>Math.min(ps,(ps+(40+ssRest()-restSec())/60)/2):ps=>ps;
+  const room=(P,G,T)=>{const c=SRH(P.ps);let m=P.items.reduce((a,x)=>a+(x.tot?0:x.sets*c)+SW,0);G.forEach(a=>m-=a.k*c+(a.k>=a.x.sets?SW:0));if(T)m+=T.k*c+(T.x?0:SW);return Math.round(m-1e-9)<=strMin;};
+  const swap=(P,G,T,tg)=>{const it=[...P.items],st=it.map(x=>[x.sets,x.adj]);
+    G.forEach(({x,k})=>{if(k>=x.sets)P.items.splice(P.items.indexOf(x),1);else{x.sets-=k;x.adj=keepAdd(x,tg[0]);}});
+    if(T){if(T.x){T.x.sets+=T.k;T.x.adj=keepAdd(T.x,tg[1]);}else P.items.push(newX(P,T.n,T.k,tg[1]+' 추가'));}
+    rePair(P);
+    if(fits(P)){G.forEach(({x,k})=>{addV(x.n,-k);if(!P.items.includes(x)&&x.s0)(P.cut=P.cut||[]).push(x.n);});if(T)addV(T.n,T.k);return true;}
+    P.items.splice(0,P.items.length,...it);it.forEach((x,i)=>{x.sets=st[i][0];if(st[i][1])x.adj=st[i][1];else delete x.adj;});return false;};
+  const level=()=>{for(let i=0;i<80;i++){const c0=cost(),ppO=!TG.some(m=>lo(wv[m]||0));if(c0<1e-6)return;let ok=false;const dirty=new Set(),tg=ppO?['밀기↓','당기기↑']:['볼륨↓','볼륨↑'];
+      for(const deep of ppO?[0]:[0,1]){const C=[];
+        TP.forEach(P=>{const g=gives(P),GS=deep?g.flatMap((a,i)=>g.slice(i+1).filter(b=>b.x!==a.x).map(b=>[a,b])):[[],...g.map(a=>[a])],TK=takes(P);
+          GS.forEach(G=>{if(G.length&&G.filter(a=>a.k>=a.x.sets).length>=P.items.length)return;G.forEach(a=>addV(a.x.n,-a.k));const gp=G.reduce((s,a)=>s+a.p,0);
+            [null,...TK].forEach(T=>{if((!T&&!G.length)||(T&&T.x&&G.some(a=>a.x===T.x))||!room(P,G,T))return;if(T)addV(T.n,T.k);const c=cost();if(c<c0-1e-6)C.push({P,G,T,c,p:gp+(T?T.p:0)});if(T)addV(T.n,-T.k);});
+            G.forEach(a=>addV(a.x.n,a.k));});});
+        C.sort((a,b)=>a.c-b.c||a.p-b.p);
+        for(const q of C.slice(0,deep?120:1500)){dirty.add(q.P);if(swap(q.P,q.G,q.T,tg)){ok=true;break;}}
+        if(ok)break;}
+      dirty.forEach(rePair);if(!ok)return;}};
+  // 3-3) 남는 근력 시간 채우기: 종목 추가 → 세트 +1 → 종목당 4세트까지 · 20세트·회복 일수·밀기:당기기 1.3:1을 어기면 넣지 않음
+  const TAG='시간↑',fill=()=>{for(let k=0;k<60;k++){const c0=cost();let ok=false;
+      for(const P of TP.filter(P=>P.smin<strMin).sort((a,b)=>a.smin-b.smin)){
+        const C=takes(P).filter(T=>{if(!room(P,[],T))return false;addV(T.n,T.k);const c=cost();addV(T.n,-T.k);T.c=c;return c<=c0+1e-6;}).map(T=>({T,s:T.c*10+(T.x?T.k-1+(T.p?6:3):T.p+(T.k<capS(T.n)?1.5:0))+(wv[vm(T.n)]||0)*.2})).sort((a,b)=>a.s-b.s);
+        for(const {T} of C)if(swap(P,[],T,[TAG,TAG])){ok=true;break;}
+        if(ok)break;rePair(P);}
+      if(!ok)return;}};
+  level();fill();level();fill();
   TP.forEach(rePair);TP.forEach(capT); // 마지막으로 한 번 더 상한 확인
+  TP.forEach(P=>{const has=n=>P.items.some(x=>x.n===n);if(P.cut)P.cut=[...new Set(P.cut)].filter(n=>!has(n));if(P.drop)P.drop=[...new Set(P.drop)].filter(n=>!has(n)&&!(P.cut||[]).includes(n));
+    P.items.forEach(x=>{if(x.adj&&!x.adj.includes('추가')&&x.sets!==x.s0){const up=x.sets>x.s0;if(up&&x.adj.includes('↓'))x.adj='볼륨↑';else if(!up&&x.adj.includes('↑'))x.adj='볼륨↓';}else if(!x.adj&&x.sets!==x.s0)x.adj=x.sets>x.s0?'볼륨↑':'볼륨↓';});});
   // 그래도 10세트 못 채운 부위: 이유
-  const why={};MUSCLES.filter(m=>!['복근','유산소'].includes(m)&&Math.round(wv[m]||0)<VLO).forEach(m=>{why[m]=!TP.length?'남은 날 없음':!daysFor(m).length?'회복 일수':'시간 부족';});
+  const why={};TG.filter(m=>lo(wv[m]||0)).forEach(m=>{why[m]=!TP.length?'남은 날 없음':!daysFor(m).length?'회복 일수':'시간 부족';});
   // 줄였다 되돌려 결국 그대로인 종목은 표시 없앰 · 부위별로 바뀐 내용 모음 (개선 제안 카드의 '이번 주 반영' 줄)
   const ch={};TP.forEach(P=>P.items.forEach(x=>{if(x.adj&&!x.adj.includes('추가')&&x.sets===x.s0)delete x.adj;if(!x.adj)return;const m=vm(x.n);
     (ch[m]=ch[m]||[]).push(`${dow(P.d)} ${esc(x.n)} ${x.adj.includes('추가')?`${x.sets}세트 추가`:`${x.s0}→${x.sets}세트${x.adj==='시간↓'?'(시간)':''}`}${x.ot?'(+시간)':''}`);}));
@@ -3298,7 +3297,8 @@ function colDec(t,grp,ints){if(!t)return;const rows=[...t.querySelectorAll('tr.v
   rows.forEach(r=>[...r.children].forEach((td,i)=>{const w=document.createTreeWalker(td,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(num.test(n.nodeValue)){(cols[i]=cols[i]||[]).push(n);break;}}));
   if(grp)grp.forEach(g=>{const m=[];g.forEach(i=>{if(cols[i])m.push(...cols[i]);cols[i]=null;});if(ints&&g.some(i=>ints.includes(i)))m.ints=1;cols.push(m);}); // ints: 무게 칸 = 정수 // 묶은 칸은 함께 판단
   cols.forEach(ns=>{if(!ns||!ns.length)return;const d=ns.ints?0:ns.some(n=>Math.abs(+n.nodeValue-Math.round(+n.nodeValue))>1e-9)?1:0;ns.forEach(n=>n.nodeValue=(+n.nodeValue).toFixed(d));});}
-function fillRefl(){const box=$('anaTips');if(!box||!ANAREF||!WKREF)return;const {wv,ch,st}=WKREF,R=v=>Math.round(v||0);
+const wkR=v=>v<VLO?Math.floor(v+1e-6):Math.round(v); // 9.5를 10으로 올려 보이지 않게
+function fillRefl(){const box=$('anaTips');if(!box||!ANAREF||!WKREF)return;const {wv,ch,st}=WKREF,R=v=>wkR(v||0);
   const mus=(m,lo)=>{const v=R(wv[m]),c=ch[m]||[];let s=`${m} 지난 2주 평균 ${fmt(ANAREF.ms[m])} → 이번 주 <b>${v}세트</b>`;
     s+=c.length?` (${c.join(', ')})`:lo&&v>=VLO?' (계획만으로 충족)':!lo&&v<=VHI?' (계획만으로 충족)':'';
     if(lo&&v<VLO)s+=` · 10세트 못 채움(${(WKREF.why||{})[m]||'시간 부족'})`;if(!lo&&v>VHI)s+=' · 이미 한 운동이 많거나 하루 최소 2종목이라 더 줄이지 못함';return s;};
@@ -3324,7 +3324,7 @@ function fillRefl(){const box=$('anaTips');if(!box||!ANAREF||!WKREF)return;const
     const hm=MS.filter(m=>!sh.includes(m)).sort((a,b)=>(a==='복근')-(b==='복근')),nOk=hm.filter(m=>m!=='복근').length;
     const lb=nOk?`충족 ${nOk}개 ▾`:`기타 ${hm.length}개 ▾`,tg=hm.length?`<tr><td colspan="7"><a class="vmore" data-l="${lb}" onclick="const t=this.closest('table');t.classList.toggle('xp');this.textContent=t.classList.contains('xp')?'접기 ▴':this.dataset.l">${lb}</a></td></tr>`:'';
     // 칸 너비 고정(colgroup) → 세부 줄을 펼쳐도 칸 위치가 그대로
-    vb.innerHTML=`<table class="vt vf vw"><colgroup><col class="v1"><col class="v2"><col class="v3"><col class="v4"><col class="v5"><col class="v6"><col></colgroup><tr class="vh1"><th rowspan="2">부위</th><th colspan="2">최근 14일</th><th colspan="3">이번주</th><th></th></tr><tr class="vh2"><th>일/주</th><th>세트/주</th><th>일/주</th><th>~현재</th><th>예상</th><th>상태</th></tr>${[...MS.filter(m=>m!=='복근').sort((a,b)=>R(wv[a])-R(wv[b])||(+A_.ms[a]||0)-(+A_.ms[b]||0)),...MS.filter(m=>m==='복근')].map(row).join('')}${tg}</table><div class="muted vnote" style="font-size:11.5px;margin-top:2px"><div>• 기준 : ${anaRangeTxt()}</div><div>• 예상 : ~현재 + 남은 계획</div></div>`;colDec(vb.querySelector('table'));vhWatch(vb);
+    vb.innerHTML=`<table class="vt vf vw"><colgroup><col class="v1"><col class="v2"><col class="v3"><col class="v4"><col class="v5"><col class="v6"><col></colgroup><tr class="vh1"><th rowspan="2">부위</th><th colspan="2">최근 14일</th><th colspan="3">이번주</th><th></th></tr><tr class="vh2"><th>일/주</th><th>세트/주</th><th>일/주</th><th>~현재</th><th>예상</th><th>상태</th></tr>${[...MS.filter(m=>m!=='복근').sort((a,b)=>R(wv[a])-R(wv[b])||(+A_.ms[a]||0)-(+A_.ms[b]||0)),...MS.filter(m=>m==='복근')].map(row).join('')}${tg}</table><div class="muted vnote" style="font-size:11.5px;margin-top:2px"><div>• 기준 : ${anaRangeTxt()}</div><div>• 예상 : ~현재 + 남은 계획</div>${WKREF.adv?`<div class="vadv">• 제언 : ${WKREF.adv}</div>`:''}</div>`;colDec(vb.querySelector('table'));vhWatch(vb);
     const tp=vb.parentElement;tp.querySelectorAll(':scope>.vlg').forEach(e=>e.remove()); // 신호등 설명 = 제목 줄 오른쪽 끝
     tp.insertAdjacentHTML('afterbegin','<span class="vlg vtop"><span class="vdt lo"></span>부족 <span class="vdt mid"></span>보완 <span class="vdt ok"></span>충족 <span class="vdt hi"></span>과다</span>');}line('none',(ANAREF.none||[]).map(m=>mus(m,1)));
   const pb=box.querySelector('[data-k="pp"]');
@@ -3358,14 +3358,27 @@ function weekDays(){const t=today(),x=new Date(t+'T00:00:00').getDay(),mon=addDa
 const WKNK='gymlog.wknext',wkNext=()=>LS(WKNK)===weekDays()[0]; // 다음 주 보기: 누른 주의 월요일을 저장 → 다음 월요일이 되면 저절로 이번 주 보기
 const WKNO='gymlog.wknxo';function toggleNwk(){LS(WKNO,LS(WKNO)===weekDays()[0]?null:weekDays()[0]);renderWeek();} // 다음 주 루틴 펼침 (그 주 동안만 기억)
 function setWkNext(on){LS(WKNK,on?weekDays()[0]:null);renderWeek();}
+/* 제언: 10세트를 못 채운 주에, 설정을 바꿔 실제로 다시 계산해 보고 모든 부위가 10세트 이상 되는 방법만 알려 줌 (설정은 바꾸지 않음) */
+let ADV={k:'',t:''};
+function weekAdvice(B,build,str,n){const low=TW=>MUSCLES.some(m=>m!=='복근'&&m!=='유산소'&&(TW.wv[m]||0)<VLO-1e-6);
+  if(!low(B.TW))return '';
+  const k=JSON.stringify([B.TW.wv,B.TW.dv,Object.keys(B.WP),DB.settings,today(),DB.workouts.length]);if(ADV.k===k)return ADV.t;
+  const wkc=WKC,S=DB.settings,ok=(o,ss)=>{try{WKC={};if(ss)DB.settings={...S,ss:true};return !low(build(o).TW);}finally{WKC=wkc;DB.settings=S;}};
+  const open=days0Open(B),L=[],SM=[5,10,15,20,25,30].map(a=>str+a),SN=[1,2,3].map(a=>n+a).filter(x=>x<=7&&x-n<=open);
+  if(!S.ss&&ok({},1))L.push('슈퍼세트 켜기');
+  const m=SM.find(x=>ok({str:x}));if(m)L.push(`근력운동 ${str} → ${m}분`);
+  const w=SN.find(x=>ok({n:x}));if(w)L.push(`운동일 ${n} → ${w}일`);
+  if(!L.length)for(const x of SN){const y=SM.find(y=>ok({n:x,str:y}));if(y){L.push(`운동일 ${n} → ${x}일 + 근력운동 ${str} → ${y}분`);break;}}
+  const t=L.length?`${L.join(' 또는 ')} : 모든 부위 10세트 이상`:'이번 주는 남은 날과 회복 일수 때문에 어려움 · 다음 주 추천에서 보충';ADV={k,t};return t;}
+const days0Open=B=>B.days.filter(d=>d>=today()&&!B.WP[d]&&!DB.workouts.some(w=>w.date===d)&&!dInfo(d).off).length; // 더 운동할 수 있는 빈 날
 function renderWeek(){const el=$('wkPlan');if(!el)return;
-  const M=splitModel(),A=analyze(4),t=today(),nx=wkNext(),days0=weekDays(),nW=Math.min(7,Math.max(1,+DB.settings.days||3));
-  const slots={7:[0,1,2,3,4,5,6],6:[0,1,2,3,4,5],5:[0,1,2,3,4],4:[0,1,3,4],3:[0,2,4],2:[0,3],1:[2]}[nW]; // 주당 운동일 수로 월~일 배치
+  const M=splitModel(),A=analyze(4),t=today(),nx=wkNext(),days0=weekDays(),nW0=Math.min(7,Math.max(1,+DB.settings.days||3)),nW=nW0;
+  const SLOT={7:[0,1,2,3,4,5,6],6:[0,1,2,3,4,5],5:[0,1,2,3,4],4:[0,1,3,4],3:[0,2,4],2:[0,3],1:[2]}; // 주당 운동일 수로 월~일 배치
   const lab=i=>i==='R'?'회복일 · 가볍게':M.types[i].join('·');
   const hasRec=d=>DB.workouts.some(w=>w.date===d),offD=d=>!!dInfo(d).off&&!hasRec(d);
   const T=tGoals(),ss=!!DB.settings.ss;WKC={};
   // 한 주(월~일) 계획 · c0 = 직전 분할(다음 주는 이번 주 계획의 마지막 분할에서 이어감) · xu = 이번 주 한 날·계획한 날의 부위 (다음 주 회복 일수 계산용)
-  const build=(days,c0,xu)=>{let cur=c0;if(cur==null){cur=-1;M.days.filter(x=>x.d<days[0]).forEach(x=>{const c=M.cls(x.v);if(c>=0)cur=c;});}
+  const build=(days,c0,xu,O={})=>{const nW=O.n||nW0,slots=SLOT[nW];let cur=c0;if(cur==null){cur=-1;M.days.filter(x=>x.d<days[0]).forEach(x=>{const c=M.cls(x.v);if(c>=0)cur=c;});}
   // 이번 주 목표 일수 채우기: 남은 운동일 = 주당 운동일 − 이번 주에 이미 운동한 날
   // 오늘 이후 원래 운동일부터 채우고, 모자라면 그 뒤 빈 날로 (건너뛴 날·'이날 휴식'한 날 몫이 뒤로 밀림, 일요일까지 빈 날이 없으면 그만큼 적게)
   const doneN=days.filter(hasRec).length,need=Math.max(0,nW-doneN),open=j=>days[j]>=t&&!hasRec(days[j])&&!offD(days[j]);
@@ -3383,10 +3396,11 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
     P.items.forEach(x=>{if(x.bor)taken.add(x.n);const m=(ssMus(x.n)||[''])[0];if(m)use[d].add(mBase(m));});});
   if(planTi[recDay]==='R'){const wk=new Set([...Object.values(WP).flatMap(P=>P.items.map(x=>x.n)),...DB.workouts.filter(w=>w.date>=days[0]&&w.date<=days[6]).map(w=>w.name)]);WP[recDay]=Object.assign(recPlan(wk),{ti:'R',lab:'회복'});}
   Object.entries(WP).forEach(([d,P])=>P.d=d);
-  const TW=tuneWeek(Object.keys(WP).sort().map(d=>WP[d]),days,T.str,xu),STL=new Set(A.stalls),st={}; // 개선 제안 반영 (볼륨 10~20세트 · 시간 · 정체)
+  const TW=tuneWeek(Object.keys(WP).sort().map(d=>WP[d]),days,O.str||T.str,xu),STL=new Set(A.stalls),st={}; // 개선 제안 반영 (볼륨 10~20세트 · 시간 · 정체)
   Object.keys(WP).sort().forEach(d=>WP[d].items.forEach(x=>{const l=lastOf(x.n);x.stall=STL.has(x.n)&&stallable(l);
     const dl=`${dow(d)} ${md(d)}`;if(x.stall&&!st[x.n])st[x.n]=dl;if(!st['@'+x.n])st['@'+x.n]=dl;}));
   Object.values(WP).forEach(P=>(P.cut||[]).forEach(n=>st['cut:'+n]=1));
+  Object.keys(WP).forEach(d=>{if(!WP[d].recov)use[d]=new Set(WP[d].items.map(x=>mBase((ssMus(x.n)||[''])[0])).filter(Boolean));}); // 다음 주 회복 일수는 최종 종목으로 계산
   return {days,c,sl,recDay,planTi,WP,TW,st,use};};
   const B0=build(days0,null,null),B1=build(days0.map(d=>addDays(d,7)),B0.c,B0.use),B=B0; // 루틴 카드 = 이번 주 + 아래 다음 주(접힘) · 주당 세트수·정체 표 = 늘 이번 주
   WKP=Object.assign({},B0.WP,B1.WP); // 달력·기록으로 불러오기는 두 주 계획을 함께 씀
@@ -3395,13 +3409,13 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
   const WF={},wfa=(m,d)=>{if(m)(WF[m]=WF[m]||new Set()).add(d);}; // 이번 주 부위별 운동 날 수 (한 날 + 남은 계획, 보조 부위 포함 · 최근 14일 회수와 같은 기준)
   DB.workouts.filter(w=>w.date>=days0[0]&&w.date<=days0[6]&&!isCardio(w)).forEach(w=>{wfa(w.muscle,w.date);wfa(w.muscle2,w.date);});
   Object.entries(B0.WP).forEach(([d,P])=>P.items.forEach(x=>{const m=ssMus(x.n);if(!m)return;const b=mBase(m[0]),s=secOf(x.n);wfa(b,d);if(s&&s!==b)wfa(s,d);}));
-  WKREF={wv:WV,dv:TW.dv||{},wf:Object.fromEntries(Object.entries(WF).map(([m,s])=>[m,s.size])),ch:TW.ch,why:TW.why,st,pp:TW.pp,wk:B0.WP,days};fillRefl();
+  WKREF={wv:WV,dv:TW.dv||{},wf:Object.fromEntries(Object.entries(WF).map(([m,s])=>[m,s.size])),ch:TW.ch,why:TW.why,st,pp:TW.pp,wk:B0.WP,days,adv:weekAdvice(B0,o=>build(days0,null,null,o),T.str,nW)};fillRefl();
   let h='';
   // 최근8주 순서·금주 예상 세트는 위 '운동 패턴' 카드에 한 줄씩 · 여기엔 회복일 안내만
   {const po=$('patOrd'),pw=$('patWk');
     if(po)po.innerHTML=`${M.order.map(i=>`<b>${lab(i).replace(/·/g,'/')}</b>`).join(' → ')}<span class="ptg">[${M.two?'반복순서 2분할':M.auto?'최근8주':'반복순서 기본·기록 부족'}]</span>`;
     // 세트 적은 순(부족한 부위 먼저) · 같은 세트 수는 부위를 묶어 숫자 한 번만 · 부위는 한 글자 (예: 가/어/이/삼 11)
-    if(pw){const G={};MUSCLES.filter(m=>m!=='유산소').forEach(m=>{const v=Math.round(WV[m]||0);(G[v]=G[v]||[]).push(m);});
+    if(pw){const G={};MUSCLES.filter(m=>m!=='유산소').forEach(m=>{const v=wkR(WV[m]||0);(G[v]=G[v]||[]).push(m);});
       const AB={가슴:'가',등:'등',하체:'하',어깨:'어',이두:'이',삼두:'삼',복근:'복'};
       pw.innerHTML=`${Object.keys(G).map(Number).sort((a,b)=>a-b).map(v=>{const ms=G[v],c=v<VLO&&ms.some(m=>m!=='복근')?'var(--warn)':v>VHI?'var(--bad)':'';return `<span class="pgp"><b title="${ms.join('/')}">${ms.map(m=>AB[m]||m).join("/")}</b> <b class="n"${c?` style="color:${c}"`:''}>${v}</b></span>`;}).join('<span class="pcm">,</span> ')}<span class="ptg">[금주예상세트]</span>`;}alignPtg();}
   if(recDay)h+=`<div class="tip">수요일은 회복일 (A·B에 없는 가벼운 운동)</div>`;
@@ -3427,7 +3441,7 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
         return wkRow(x,x.easy,1,bolt(1))+wkRow(b,x.easy,2,'');}).join('')}
       ${(P.cl||[]).filter(c=>!c.pre).map(wkCRow).join('')}</table>
       ${P.drop.length?`<div class="rdrop">⏳ 시간이 모자라 뺀 종목: ${P.drop.map(esc).join(', ')}${DB.settings.ss?'':' — 설정에서 슈퍼세트를 켜면 부위가 다른 운동을 번갈아 해서 시간 단축 가능'}</div>`:''}
-      ${(P.cut||[]).length?`<div class="rdrop">볼륨 과다로 뺀 종목: ${P.cut.map(esc).join(', ')}</div>`:''}
+      ${(P.cut||[]).length?`<div class="rdrop">세트 수를 맞추려고 뺀 종목: ${P.cut.map(esc).join(', ')}</div>`:''}
       ${P.moved.length?`<div class="rdrop" style="color:var(--sub)">${ic('bolt','s')} 앞 날짜에 슈퍼세트 짝으로 옮겨 감: ${P.moved.map(esc).join(', ')}</div>`:''}
       <div class="rf"><span>${ic('clock','s')} 예상 ${P.est}분 <small class="muted">(${stT().pre+(P.wmin||0)?`전 ${mint(stT().pre+(P.wmin||0))} + `:''}${P.recov?'가벼운 ':''}근력 ${P.smin}${stT().post+P.cmin?` + 후 ${mint(stT().post+P.cmin)}`:''})${P.recov?'':`${ss&&P.base>P.est?` · 따로 하면 ${P.base}분`:''}`}</small></span></div></div>`;});
   runDays();
@@ -3613,7 +3627,7 @@ let HICO=[['plus','추가'],['minus','세트 지우기'],['edit','수정'],['del
 const HELP={
  start:{t:'처음 시작하기',o:1,l:['<b>설정</b> → 목표 설정의 수정({edit}) 누름','운동 시간 · 유산소 목표 · 근력 목표 · 회복 일수 확인','저장({save}) 누름 → 루틴 추천에 바로 반영'],n:'※ 운동 시간 : ① 근력운동 전 → ② 근력운동 → ③ 근력운동 후 순서<br>Walking · Running 시간은 유산소 목표에서 변경'},
  plan:{t:'추천 루틴 쓰기',o:1,l:['<b>루틴 분석</b> → 아래쪽 이번 주 루틴 확인','원하는 날의 [기록으로] 누름 → <b>운동 기록</b>에 종목 자동 입력','안 할 종목은 삭제({del}) 누름, 운동하면서 세트마다 완료({box}) 체크','쉬는 날은 [휴식] 누름 → 그날 운동은 뒤의 빈 날로 이동'],n:'※ 추천 루틴을 쓰지 않고 직접 기록도 가능 (3. 운동 기록하기 참고)',
-  s:['추천 원리',['<b>시간</b> : ‘운동 시간’의 ② 근력운동 시간을 넘지 않게 종목과 세트를 채움','<b>양</b> : 부위마다 일주일에 10~20세트','<b>회복</b> : 같은 부위는 회복 일수만큼 쉰 뒤 다시 추천','<b>균형</b> : 밀기와 당기기를 1.3 : 1 이하로 맞춤 (시간을 채우느라 조금 넘을 수 있음)','<b>증량</b> : 회수를 먼저 늘리고, 세트/회수 충족 운동이 정한 횟수만큼 연속되면 무게를 올림','<b>점검</b> : 최근 3주(또는 5회) 1RM · 볼륨으로 성장 · 정체 · 퇴보 판단']]},
+  s:['추천 원리',['<b>시간</b> : ‘운동 시간’의 ② 근력운동 시간을 넘지 않게 종목과 세트를 채움','<b>양</b> : 부위마다 일주일에 10~20세트, 모자라면 많은 부위에서 덜어 고르게 맞추고 ‘주당 세트수’ 아래에 채우는 방법을 제언','<b>회복</b> : 같은 부위는 회복 일수만큼 쉰 뒤 다시 추천','<b>균형</b> : 밀기와 당기기를 1.3 : 1 이하로 맞춤 (10세트 채우기가 먼저)','<b>증량</b> : 회수를 먼저 늘리고, 세트/회수 충족 운동이 정한 횟수만큼 연속되면 무게를 올림','<b>점검</b> : 최근 3주(또는 5회) 1RM · 볼륨으로 성장 · 정체 · 퇴보 판단']]},
  log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> → 운동명 입력 또는 ▼로 선택 (지난 기록 자동 입력)','무게 · 회수 · 세트 확인, 다르면 수정<br><b style="color:var(--warn)">주황색 칸</b> : 이번에 올릴 무게나 회수 (목표는 세트 위에 표시)','한 세트 끝날 때마다 완료({box}) 체크','[모두 저장] 누름 (체크했으면 <b>체크한 세트만</b> 저장)','운동 시간도 재려면 [{play}운동 시작] → [{stop}운동 종료] (저장까지 한 번에)<br>운동 종료를 안 눌러도 30분 동안 입력이 없으면 마지막 입력 기준으로 시간 자동 계산 · 저장']},
  rest:{t:'휴식 타이머',l:['세트 완료({box}) 체크 → 휴식 시간 자동 시작','직접 시작 : 화면 아래 시계({clock}) 누름','시간 조절 : [−15] [+15] 누름','알람 방식 : 종({bell}) 누름 → 소리 · 진동({vib}) · 끔({belloff}) 전환','타이머 끄기 : 정지({stop}) 누름','휴대폰 화면이 꺼지면 소리가 안 날 수 있음']},
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
