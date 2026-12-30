@@ -385,7 +385,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   #ibEv{word-break:keep-all}.ibet{display:block;font-size:15px;margin:0 0 6px}.ibeb{margin:0 0 8px;padding-left:16px;font-size:13.5px;line-height:1.55}.ibeg,.ibea{display:flex;align-items:baseline;gap:10px;font-size:13.5px;line-height:1.5;margin-top:4px}.ibet+.ibeg{margin:0 0 8px}.ibeg>.muted,.ibea>.muted{flex:none;font-size:12.5px}.ibea{align-items:center;border-top:1px solid var(--linem);margin-top:10px;padding-top:10px}.ibea .btn{margin-left:auto;flex:none}
   .ibtr .icb{width:auto!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important}@media (min-width:761px){.ibw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibtop,.ibf{display:contents}}@media (max-width:380px){.ibx input{font-size:13px!important;letter-spacing:-.04em;padding-right:27px!important}.ibx [id$="_bmi"],.ibx [id$="_bmr"]{padding-right:33px!important}}
   .ibx [id$="_bmi"]+i{font-size:9.5px;letter-spacing:-.05em;right:5px}
-  .cfh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}.cfh>span:first-child{margin-right:auto}.cfh .wktg{margin-top:-3px;margin-bottom:-3px}.cfh .dxc{color:var(--sub);font-size:14px;font-weight:400;transition:transform .15s}.shut>.cfh .dxc{transform:rotate(-90deg)}.shut>.cfh{margin-bottom:0}.shut>.cfh~*,.shut>.cfh :is(.ibtr,.wktg){display:none!important} /* 카드 접기: 인바디(측정 입력·종합 평가·측정 이력), 루틴 분석(운동 패턴·최근 2주 진단) */
+  .cfh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}.cfh>span:first-child{margin-right:auto}.cfh .dxc{color:var(--sub);font-size:14px;font-weight:400;transition:transform .15s}.shut>.cfh .dxc{transform:rotate(-90deg)}.shut>.cfh{margin-bottom:0}.shut>.cfh~*,.shut>.cfh .ibtr{display:none!important} /* 카드 접기: 인바디(측정 입력·종합 평가·측정 이력), 루틴 분석(운동 패턴·최근 2주 진단) */
   .ibtop .icb{min-width:26px;width:26px;flex:none}
   .ibrow .ibmsg{flex:1;min-width:0;font-size:12px;color:var(--sub);font-weight:400} /* 다른 안내 문구와 같은 글자 */
   .ibrow img{height:56px;width:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
@@ -575,7 +575,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   .ln.pair{position:relative}.ln.pair:not(.pa):not(.pb){box-shadow:inset 3px 0 0 #d9961a}
   .ln.pa::before,.ln.pb::before{content:'';position:absolute;left:0;width:3px;background:#d9961a;pointer-events:none} /* 슈퍼세트 짝: 루틴 분석처럼 곧은 선, 짝 사이만 띄움 */
   .ln.pa::before{top:6px;bottom:-1px}.ln.pb::before{top:0;bottom:0}
-  .wktg{display:flex;gap:4px;margin-left:auto}.wktg .btn{padding:3px 10px;font-size:12px;font-weight:600;min-height:0;line-height:1.3}
+  
   .rt .rdrop{font-size:12px;color:var(--warn);margin-top:4px;line-height:1.5}
   .rt .rf{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
   /* 운동 방법 */
@@ -735,11 +735,11 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 
 <!-- ④ 루틴 분석 -->
 <section id="ana">
-  <div class="card shut"><h2 class="cfh" onclick="cardFold(event)"><span role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">운동 패턴</span><span id="wkTg" class="wktg"></span><span class="dxc">▾</span></h2><div id="anaKpi" style="padding-bottom:4px;margin-bottom:8px"></div><div id="patBox"></div></div>
+  <div class="card shut"><h2 class="cfh" onclick="cardFold(event)"><span role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">운동 패턴</span><span class="dxc">▾</span></h2><div id="anaKpi" style="padding-bottom:4px;margin-bottom:8px"></div><div id="patBox"></div></div>
   <!-- 흐름: 운동 패턴 → 지난 2주 진단(둘 다 접힌 채로 시작) → 이번 주 루틴 추천 -->
   <div class="card shut" id="dxCard"><h2 class="cfh" onclick="cardFold(event)"><span role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">최근 2주 진단 <span class="muted">→ 이번주 루틴에 반영</span></span><span class="dxc">▾</span></h2><div id="anaTips"></div></div>
   <div class="card"><h2 id="wkTitle">이번 주 루틴 추천</h2><div id="wkPlan"></div></div>
-  <script>/* 카드 접기: 제목 줄을 누르면 펼침 (주 고르기 버튼은 제외) */function cardFold(e){if(e.composedPath().includes(document.getElementById('wkTg')))return;const h=e.currentTarget,s=h.parentElement.classList.toggle('shut');h.firstElementChild.setAttribute('aria-expanded',!s);}</script>
+  <script>/* 카드 접기: 제목 줄을 누르면 펼침 */function cardFold(e){const h=e.currentTarget,s=h.parentElement.classList.toggle('shut');h.firstElementChild.setAttribute('aria-expanded',!s);}</script>
 </section>
 
 <!-- ⑤ 설정 -->
@@ -2300,10 +2300,10 @@ function renderPat(){const el=$('patBox');if(!el)return;
     const last=DB.workouts.filter(w=>hit(w,m)&&w.date<=t).map(w=>w.date).sort().pop(),ago=last?gap(last,t):null;
     return {m,n,s,ago,warn:ago===null||ago>=7||n<2};}); // ⚠ 기준: 주로 한 횟수 2주 2회 미만 또는 7일 이상 쉼
   const weak=new Set(R.filter(r=>r.warn).map(r=>r.m));
-  const nx=wkNext(),I=days.map(info),CI=nx?days.slice(7).concat(days.slice(7).map(d=>addDays(d,7))).map(info):I,AB={}; // 다음 주 보기: 달력은 이번 주(한 것)+다음 주(계획) · 아래 진단은 그대로 지난주+이번 주
+  const I=days.map(info),AB={}; // 달력 = 지난주 + 이번 주 (다음 주 계획은 아래 '다음 주 루틴 추천'에서)
   // 운동 없는 날(추천도 없음)이 2일 이상 이어지면 '휴식', 하루뿐이면 '회복'
   const rst=o=>!o.l.length&&!(o.d>=t&&WKP[o.d]);
-  const rz=I=>{for(let i=0;i<I.length;){if(!rst(I[i])){i++;continue;}let j=i;while(j<I.length&&rst(I[j]))j++;I.slice(i,j).forEach(o=>o.ty=j-i>=2?'휴식':'회복');i=j;}};rz(I);if(CI!==I)rz(CI); // 약자 = 부위 이름 첫 글자 (가·등·하·어·이·삼·복·유), 구분자 없이 붙여 씀
+  const rz=I=>{for(let i=0;i<I.length;){if(!rst(I[i])){i++;continue;}let j=i;while(j<I.length&&rst(I[j]))j++;I.slice(i,j).forEach(o=>o.ty=j-i>=2?'휴식':'회복');i=j;}};rz(I); // 약자 = 부위 이름 첫 글자 (가·등·하·어·이·삼·복·유), 구분자 없이 붙여 씀
   const ab=(ms,u)=>ms.map(m=>`<span style="color:${MCOL[m]||'#8a94a6'}${u&&weak.has(m)?';text-decoration:underline;text-underline-offset:2px':''}">${AB[m]||m.slice(0,1)}</span>`).join('');
   const plan=o=>{const P=o.d>=t&&!o.l.length&&WKP[o.d];if(!P)return '';  // 오늘·남은 평일: 이번 주 루틴의 추천 부위 (부족한 부위는 밑줄)
     const ms=[...new Set(P.items.map(x=>{const l=lastOf(x.n);return l&&!isCardio(l)?l.muscle:(PRESET[x.n]||[])[0];}).filter(m=>m&&m!=='유산소'))]
@@ -2316,8 +2316,7 @@ function renderPat(){const el=$('patBox');if(!el)return;
     +`<span class="ph"><span>${+o.d.slice(8)}</span>${o.min?`<span class="pt">(${mint(o.min)}분)</span>`:''}${o.main.length&&o.ty&&!/^[ABC]$/.test(o.ty)?`<span>${o.ty}</span>`:''}</span><span class="pln"><span class="pmn">${big}</span>`
     +(o.sub.length?`<span class="psb">${ab(o.sub)}</span>`:'') /* 보조 부위(보통) + 유산소(굵게) 붙여서 */+(o.main.length&&o.car?`<span class="psb pca">${ab(['유산소'])}</span>`:'')
     +`</span></button>`;};
-  {const g=$("wkTg");if(g)g.innerHTML=`<button type="button" class="btn sm${nx?" sec":""}" onclick="setWkNext(0)" aria-pressed="${!nx}">이번 주</button><button type="button" class="btn sm${nx?"":" sec"}" onclick="setWkNext(1)" aria-pressed="${nx}">다음 주 ▸</button>`;} // 주 고르기 버튼은 '운동 패턴' 제목 오른쪽
-  let h=`<div class="pgrid"><div class="pwk">${['월','화','수','목','금','토','일'].map(w=>`<span class="pw">${w}</span>`).join('')}</div><div class="ptb">${CI.map(cell).join('')}</div></div>`; // 표 모양: 칸 사이 1px 줄만
+  let h=`<div class="pgrid"><div class="pwk">${['월','화','수','목','금','토','일'].map(w=>`<span class="pw">${w}</span>`).join('')}</div><div class="ptb">${I.map(cell).join('')}</div></div>`; // 표 모양: 칸 사이 1px 줄만
   const agoT=a=>a===null?'기록 없음':a===0?'오늘':a+'일 전';
   const CW=W2.filter(isCardio),cd=new Set(CW.map(w=>w.date)),cl=DB.workouts.filter(w=>isCardio(w)&&w.date<=t).map(w=>w.date).sort().pop();
   // 부위별 주평균 횟수 (2주 횟수 ÷ 2, 보조 포함) · 영어 이름의 굵은 글자 = 달력 약자 · 숫자 색: 넘침 3+ · 만족 2 · 부족 1~1.5 · 많이 부족 1 미만
@@ -3453,9 +3452,7 @@ function fillRefl(){const box=$('anaTips');if(!box||!ANAREF||!WKREF)return;const
     const tq=eb.parentElement;tq.querySelectorAll(':scope>.vlg').forEach(e=>e.remove());
     tq.insertAdjacentHTML('afterbegin','<span class="vlg vtop"><span class="vdt lo"></span>퇴보 <span class="vdt mid"></span>정체 <span class="vdt ok"></span>성장</span>');}}
 function weekDays(){const t=today(),x=new Date(t+'T00:00:00').getDay(),mon=addDays(t,-((x+6)%7));return [0,1,2,3,4,5,6].map(i=>addDays(mon,i));} // 이번 주 월~일
-const WKNK='gymlog.wknext',wkNext=()=>LS(WKNK)===weekDays()[0]; // 다음 주 보기: 누른 주의 월요일을 저장 → 다음 월요일이 되면 저절로 이번 주 보기
 const WKNO='gymlog.wknxo';function toggleNwk(){LS(WKNO,LS(WKNO)===weekDays()[0]?null:weekDays()[0]);renderWeek();} // 다음 주 루틴 펼침 (그 주 동안만 기억)
-function setWkNext(on){LS(WKNK,on?weekDays()[0]:null);renderWeek();}
 /* 제언: 10세트를 못 채운 주에, 설정을 바꿔 실제로 다시 계산해 보고 모든 부위가 10세트 이상 되는 방법만 알려 줌 (설정은 바꾸지 않음) */
 let ADV={k:'',t:''};
 function weekAdvice(B,build,str,n){const low=TW=>MUSCLES.some(m=>m!=='복근'&&m!=='유산소'&&(TW.wv[m]||0)<VLO-1e-6);
@@ -3470,7 +3467,7 @@ function weekAdvice(B,build,str,n){const low=TW=>MUSCLES.some(m=>m!=='복근'&&m
   const t=L.length?`${L.join(' 또는 ')} : 모든 부위 10세트 이상`:'이번 주는 남은 날과 회복 일수 때문에 어려움 · 다음 주 추천에서 보충';ADV={k,t};return t;}
 const days0Open=B=>B.days.filter(d=>d>=today()&&!B.WP[d]&&!DB.workouts.some(w=>w.date===d)&&!dInfo(d).off).length; // 더 운동할 수 있는 빈 날
 function renderWeek(){const el=$('wkPlan');if(!el)return;
-  const M=splitModel(),A=analyze(4),t=today(),nx=wkNext(),days0=weekDays(),nW0=Math.min(7,Math.max(1,+DB.settings.days||3)),nW=nW0;
+  const M=splitModel(),A=analyze(4),t=today(),days0=weekDays(),nW0=Math.min(7,Math.max(1,+DB.settings.days||3)),nW=nW0;
   const SLOT={7:[0,1,2,3,4,5,6],6:[0,1,2,3,4,5],5:[0,1,2,3,4],4:[0,1,3,4],3:[0,2,4],2:[0,3],1:[2]}; // 주당 운동일 수로 월~일 배치
   const lab=i=>i==='R'?'회복일 · 가볍게':M.types[i].join('·');
   const hasRec=d=>DB.workouts.some(w=>w.date===d),offD=d=>!!dInfo(d).off&&!hasRec(d);
