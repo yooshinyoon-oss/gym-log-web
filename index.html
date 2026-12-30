@@ -694,7 +694,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     <div id="hList"></div>
   </div>
   <div class="card" id="hCardDay">
-    <h2 class="dayh"><span>날짜별 기록 <span class="muted">눌러서 수정</span></span>
+    <h2 class="dayh"><span>날짜별 기록 <span class="muted">종목 눌러 수정</span></span>
       <span class="exf"><select id="dayExSel" onchange="setDayEx(this.value)" aria-label="종목 선택"></select><button class="exx" id="dayExX" onclick="setDayEx('')" title="전체 종목" aria-label="전체 종목 보기" data-ic="x" data-s="1">✕</button></span></h2>
     <div id="exSum" class="muted"></div>
     <div id="allList"></div>
@@ -704,7 +704,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 <!-- 운동 방법 -->
 <section id="guide">
   <div class="card">
-    <h2 class="dayh"><span>운동 방법 <span class="muted">내 운동 + 부위별 추천 · 눌러서 펼치기</span></span></h2>
+    <h2 class="dayh"><span>운동 방법 <span class="muted">내 운동 + 부위별 추천 · 부위 눌러 펼치기</span></span></h2>
     <div class="gtool"><input id="gSearch" class="gsr2" placeholder="검색 (예: pull, 스쿼트)" autocomplete="off" oninput="gQ=this.value;renderGuide()"><button class="gadb" title="내 종목 등록" onclick="gAddOpen()">내 종목 등록 <span data-ic="plus" class="gadi"></span></button></div>
     <div id="gAdd"></div>
     <p class="muted" style="margin:0 0 6px">일반적 자세 안내이므로 통증 시 바로 중지</p>
@@ -806,7 +806,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 
 <!-- ⑥ 사용 가이드 -->
 <section id="help">
-  <div class="card"><h2>사용 가이드 <span class="muted">제목을 누르면 펼쳐짐</span></h2><div id="helpList"></div></div>
+  <div class="card"><h2>사용 가이드 <span class="muted">제목 눌러 펼치기</span></h2><div id="helpList"></div></div>
 </section>
 </main>
 
@@ -1679,7 +1679,7 @@ function renderToday(){calcPRS();
   const tg=autoTargets(l);
   $('todaySum').textContent=(tg.length?`[${tg.join(' + ')}]`:'')+(S.length?`${tg.length?' · ':''}근력 ${nEx(S)}종목 ${S.reduce((a,w)=>a+w.sets.length,0)}세트`:'')
     +(C.length?` · 유산소 ${mint(cm)}분${ck?` ${fmt(ck)}km`:''}`:'');
-  $('recTitle').innerHTML=(d===today()?'오늘 기록':`${d.slice(5).replace('-','/')} (${dow(d)}) 기록`)+(l.length&&d>=today()?' <span class="muted">눌러서 수정</span>':'');
+  $('recTitle').innerHTML=(d===today()?'오늘 기록':`${d.slice(5).replace('-','/')} (${dow(d)}) 기록`)+(l.length&&d>=today()?' <span class="muted">종목 눌러 수정</span>':'');
   if(l.length&&d<today()){ // 지난 날짜: 목록 대신 요약 한 줄 (목록·수정·삭제는 운동 이력에서)
     $('todayAct').innerHTML=`<button type="button" class="lnk" onclick="goHist('${d}')">운동 이력에서 보기 ›</button>`;$('todayList').innerHTML='';return;}
   $('todayAct').innerHTML=gAct('t');
