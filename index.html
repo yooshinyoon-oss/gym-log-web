@@ -2136,10 +2136,10 @@ function ibEval(L){
   const cutW=(DB.settings.goal==='fat'||z.bmi>=25)&&!low(tg),step=t=>{const x=f-w*t/100;return cutW?`지방 -${(w-tw(t)).toFixed(1)}kg (체중 약 ${tw(t).toFixed(1)}kg)`:`지방 -${x.toFixed(1)}kg`+(z.smm!=null?`, 골격근 +${(x*z.smm/(w-f)).toFixed(1)}kg`:', 그만큼 근육 늘리기');};
   const gl=!over?[`체지방률 ${tg}% 이하 달성`]:[...(s1!==tg?[`먼저 ${s1}% = ${step(s1)}`]:[]),`${s1!==tg?'최종':'체지방률'} ${tg}% = ${step(tg)}`,cutW?'식사량도 함께 조절':`체중 ${w.toFixed(1)}kg 유지 · 단백질 충분히`];
   const b=[];
-  if(cmp)b.push(`골격근 ${sg(dm)}, 지방 ${sg(df)}`+(dm>0&&df>0?(dw>0&&df<=dw?` → 늘어난 체중의 ${Math.round(df/dw*100)}%가 지방`:' → 함께 증가'):dm<0&&df>0?' → 운동 강도·단백질 섭취 확인':dm<0&&df<0?' → 감량 속도를 늦추고 근력운동 유지':dm>=0&&df<0?' → 좋은 변화':dm>0?' → 좋은 변화':''));
-  b.push(`체지방률 ${pb.toFixed(1)}% → 적정(${lo}~${hi}%)${pb>hi?'보다 높음':pb<lo?'보다 낮음':''}`);
-  if(z.vfl!=null)b.push(`내장지방레벨 ${ibN('vfl',z.vfl)} → 적정(10 미만)${z.vfl<10?'':z.vfl<11?'을 조금 넘음':'보다 높음'}`);
-  const t=thin?'근육 늘리기 우선':over?(dm<0?'근육을 지키며 지방 줄이기':pb>hi?'지방 줄이기 우선':'적정 · 목표까지 지방 줄이기'):pb>hi?'목표 달성 · 적정보다는 높음':pb<lo?'지방이 적은 편 · 충분한 식사 필요':dm<0?'근육 지키기 우선':df>=1&&df>dm?'적정 · 지방 증가 주의':cmp&&df<=0&&dm>0?'좋아지는 중':cmp?'적정 유지 중':'적정 범위';
+  if(cmp)b.push(`골격근 ${sg(dm)}, 지방 ${sg(df)}`+(dm>0&&df>0?(dw>0&&df<=dw?` : 늘어난 체중의 ${Math.round(df/dw*100)}%가 지방`:' : 함께 증가'):dm<0&&df>0?' → 운동 강도·단백질 섭취 확인':dm<0&&df<0?' → 감량 속도를 늦추고 근력운동 유지':dm>=0&&df<0?' : 좋은 변화':dm>0?' : 좋은 변화':''));
+  b.push(`체지방률 ${pb.toFixed(1)}% : 적정(${lo}~${hi}%)${pb>hi?'보다 높음':pb<lo?'보다 낮음':''}`);
+  if(z.vfl!=null)b.push(`내장지방레벨 ${ibN('vfl',z.vfl)} : 적정(10 미만)${z.vfl<10?'':z.vfl<11?'을 조금 넘음':'보다 높음'}`);
+  const t=thin?'근육 늘리기 우선':over?(dm<0?'근육을 지키며 지방 줄이기':pb>hi?'지방 줄이기 우선':'적정 → 목표까지 지방 줄이기'):pb>hi?'목표 달성 : 적정보다는 높음':pb<lo?'지방이 적은 편 → 충분한 식사 필요':dm<0?'근육 지키기 우선':df>=1&&df>dm?'적정 : 지방 증가 주의':cmp&&df<=0&&dm>0?'좋아지는 중':cmp?'적정 유지 중':'적정 범위';
   return {z,t,b,cut:over&&!thin,goal:gl.join('<br>'),fem,gap:Math.round((new Date(today())-new Date(z.date))/864e5)};}
 const IB_ADD=10,IB_CMAX=60; // 유산소 제안: 하루 +10분, 합계 60분까지만
 const cgSum=C=>C.reduce((a,c)=>a+(+c.min||0),0);
