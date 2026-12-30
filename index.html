@@ -308,7 +308,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .btn.sm.rgo{padding:3px 10px;font-size:12px;margin:0 0 0 6px;flex:none} /* [기록으로]: 루틴 추천·운동 이력 모두 같은 모양 */.gh .btn.sm.rgo{margin-left:auto}.gact:not(:empty) + .btn.sm.rgo{margin-left:6px}
   .cpb:hover,.pst:hover{color:var(--txt);border-color:var(--sub)}.cpb:active,.pst:active{transform:scale(.94)}
   .cpb svg,.pst svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .dtop{display:inline-flex;align-items:center;gap:6px}.sesst{display:inline-flex;align-items:center;gap:6px;font-weight:400}.sesst:empty{display:none}.sesst .btn{white-space:nowrap}.pwrap{position:relative}
+  .dtop{display:inline-flex;align-items:center;gap:6px}.sesst{display:inline-flex;align-items:center;gap:6px;font-weight:400}.sesst:empty{display:none}.sesst .btn{white-space:nowrap}.btn.sm.sbt{width:88px;padding:0;justify-content:center;flex:none} /* [운동 시작]·[운동 종료]·[모두 저장]: 같은 크기, 오른쪽 끝 */.inh .dtop{margin-left:auto}.pwrap{position:relative}
   .pst{display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
   .pmenu{display:none;position:absolute;right:0;top:34px;z-index:26;min-width:230px;max-height:340px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px var(--shadow);padding:4px 0;font-weight:400}
   .pmenu.on{display:block}
@@ -316,7 +316,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   .pmi{display:block;width:100%;text-align:left;background:none;border:none;color:var(--txt);padding:8px 12px;font-size:13.5px;cursor:pointer}
   .pmi:hover{background:var(--hover)}.pmi .muted{font-size:11.5px;margin-left:4px}
   @media (max-width:599px){.pmenu{left:0;right:auto}
-    h2.inh{gap:4px}h2.inh #inTitle{font-size:15px}.dtop{gap:4px}.dtop .dnav{gap:3px}.dtop .dn{width:26px}.dtop .dpick .dtx{width:72px;padding-left:6px;font-size:13.5px}.dtop .dcal{padding:3px 4px}}
+    h2.inh{gap:4px}h2.inh #inTitle{font-size:15px}.dtop{gap:4px;flex:1 0 100%}.dtop .sesst{margin-left:auto}.dtop .dnav{gap:3px}.dtop .dn{width:26px}.dtop .dpick .dtx{width:72px;padding-left:6px;font-size:13.5px}.dtop .dcal{padding:3px 4px}}
   .ab.cal{display:inline-flex;align-items:center;gap:4px}.ab.cal svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .mvbox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.mvbox .lbl{font-size:12px;color:var(--sub);margin-right:auto}
   @media (max-width:599px){.mvbox .lbl{display:none}}
@@ -3603,9 +3603,9 @@ const clk=ms=>{const s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Ma
 function startSess(){unlockAudio();const d=today();if(($('wDate').value||today())!==d){$('wDate').value=d;$('wDate').onchange();}
   const n=Date.now();SESS={date:d,start:n,last:n,manual:true};LS('gymlog.sess',SESS);keepAwake(true);tick();renderSessBox();toast('운동 시작 · 끝나면 [운동 종료]로 저장');}
 function renderSessBox(){const el=$('sessBox');if(!el)return;const d=$('wDate').value||today(),on=SESS&&SESS.date===d;
-  el.innerHTML=on?'':`<button class="btn sm" onclick="saveLines()" title="화면의 모든 종목 저장 (체크한 세트만 · 유산소는 적힌 분)">모두 저장</button>`; /* 운동 중엔 숨김 · [운동 종료]가 자동으로 모두 저장 */
-  const tp=$('sessTop');if(tp)tp.innerHTML=on?`<b class="sclk" id="sessClk">${clk(Date.now()-SESS.start)}</b><button class="btn sm stop" onclick="finishSess()">${ic('stop','s')} 운동 종료</button>` // 운동 시작·종료는 맨 위 날짜 오른쪽
-    :d===today()?`<button class="btn sm" onclick="startSess()">${ic('play','s')} 운동 시작</button>`:'';
+  el.innerHTML=on?'':`<button class="btn sm sbt" onclick="saveLines()" title="화면의 모든 종목 저장 (체크한 세트만 · 유산소는 적힌 분)">모두 저장</button>`; /* 운동 중엔 숨김 · [운동 종료]가 자동으로 모두 저장 */
+  const tp=$('sessTop');if(tp)tp.innerHTML=on?`<b class="sclk" id="sessClk">${clk(Date.now()-SESS.start)}</b><button class="btn sm sbt stop" onclick="finishSess()">${ic('stop','s')} 운동 종료</button>` // 운동 시작·종료는 맨 위 날짜 오른쪽
+    :d===today()?`<button class="btn sm sbt" onclick="startSess()">${ic('play','s')} 운동 시작</button>`:'';
   const h=$('sessHint');if(h)h.textContent=on?'세트 체크(✓)한 종목만 저장 · 유산소는 적힌 분 그대로':'운동명 기록시 지난 기록 자동입력';tick();}
 let finishing=false;
 async function finishSess(auto){if(!SESS||finishing)return;finishing=true;try{
