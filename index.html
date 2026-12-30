@@ -385,7 +385,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   #ibEv{word-break:keep-all}.ibet{display:block;font-size:15px;margin:0 0 6px}.ibeb{margin:0 0 8px;padding-left:16px;font-size:13.5px;line-height:1.55}.ibeg,.ibea{display:flex;align-items:baseline;gap:10px;font-size:13.5px;line-height:1.5;margin-top:4px}.ibet+.ibeg{margin:0 0 8px}.ibeg>.muted,.ibea>.muted{flex:none;font-size:12.5px}.ibea{align-items:center;border-top:1px solid var(--linem);margin-top:10px;padding-top:10px}.ibea .btn{margin-left:auto;flex:none}
   .ibtr .icb{width:auto!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important}@media (min-width:761px){.ibw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibtop,.ibf{display:contents}}@media (max-width:380px){.ibx input{font-size:13px!important;letter-spacing:-.04em;padding-right:27px!important}.ibx [id$="_bmi"],.ibx [id$="_bmr"]{padding-right:33px!important}}
   .ibx [id$="_bmi"]+i{font-size:9.5px;letter-spacing:-.05em;right:5px}
-  .ibfh{cursor:pointer;user-select:none}.ibfh>span:first-child{margin-right:auto}.ibfh .dxc{color:var(--sub);font-size:14px;font-weight:400;transition:transform .15s}.shut>.ibfh .dxc{transform:rotate(-90deg)}.shut>.ibfh{margin-bottom:0}.shut>.ibfh~*,.shut>.ibfh .ibtr{display:none!important} /* 인바디 카드 접기 (측정 입력·종합 평가·측정 이력) */
+  .cfh{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}.cfh>span:first-child{margin-right:auto}.cfh .wktg{margin-top:-3px;margin-bottom:-3px}.cfh .dxc{color:var(--sub);font-size:14px;font-weight:400;transition:transform .15s}.shut>.cfh .dxc{transform:rotate(-90deg)}.shut>.cfh{margin-bottom:0}.shut>.cfh~*,.shut>.cfh :is(.ibtr,.wktg){display:none!important} /* 카드 접기: 인바디(측정 입력·종합 평가·측정 이력), 루틴 분석(운동 패턴·최근 2주 진단) */
   .ibtop .icb{min-width:26px;width:26px;flex:none}
   .ibrow .ibmsg{flex:1;min-width:0;font-size:12px;color:var(--sub);font-weight:400} /* 다른 안내 문구와 같은 글자 */
   .ibrow img{height:56px;width:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
@@ -735,13 +735,11 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 
 <!-- ④ 루틴 분석 -->
 <section id="ana">
-  <div class="card"><h2 style="display:flex;align-items:center;gap:8px">운동 패턴<span id="wkTg" class="wktg"></span></h2><div id="anaKpi" style="padding-bottom:4px;margin-bottom:8px"></div><div id="patBox"></div></div>
-  <!-- 흐름: 운동 패턴 → 지난 2주 진단(접기 가능) → 이번 주 루틴 추천 -->
-  <div class="card" id="dxCard"><h2 class="dxh" role="button" tabindex="0" onclick="dxToggle()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dxToggle()}">최근 2주 진단 <span class="muted">→ 이번주 루틴에 반영</span><span class="dxc">▾</span></h2><div id="anaTips"></div></div>
+  <div class="card shut"><h2 class="cfh" onclick="cardFold(event)"><span role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">운동 패턴</span><span id="wkTg" class="wktg"></span><span class="dxc">▾</span></h2><div id="anaKpi" style="padding-bottom:4px;margin-bottom:8px"></div><div id="patBox"></div></div>
+  <!-- 흐름: 운동 패턴 → 지난 2주 진단(둘 다 접힌 채로 시작) → 이번 주 루틴 추천 -->
+  <div class="card shut" id="dxCard"><h2 class="cfh" onclick="cardFold(event)"><span role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">최근 2주 진단 <span class="muted">→ 이번주 루틴에 반영</span></span><span class="dxc">▾</span></h2><div id="anaTips"></div></div>
   <div class="card"><h2 id="wkTitle">이번 주 루틴 추천</h2><div id="wkPlan"></div></div>
-  <style>.dxh{cursor:pointer;user-select:none;display:flex;align-items:baseline;gap:6px}.dxh .dxc{margin-left:auto;color:var(--sub);font-size:14px;transition:transform .15s}#dxCard.shut .dxc{transform:rotate(-90deg)}#dxCard.shut #anaTips{display:none}#dxCard.shut .dxh{margin-bottom:0}</style>
-  <script>function dxToggle(){const c=document.getElementById('dxCard'),s=c.classList.toggle('shut');try{localStorage.setItem('gymlog.dxshut',s?'1':'')}catch(e){}}
-  try{if(localStorage.getItem('gymlog.dxshut'))document.getElementById('dxCard').classList.add('shut')}catch(e){}</script>
+  <script>/* 카드 접기: 제목 줄을 누르면 펼침 (주 고르기 버튼은 제외) */function cardFold(e){if(e.composedPath().includes(document.getElementById('wkTg')))return;const h=e.currentTarget,s=h.parentElement.classList.toggle('shut');h.firstElementChild.setAttribute('aria-expanded',!s);}</script>
 </section>
 
 <!-- ⑤ 설정 -->
@@ -1983,7 +1981,7 @@ const ibOf=p=>p==='ib'?ibF:ibE;
 function ibWire(F){const f=F.box.querySelector('.ibf');f.oninput=()=>ibEst(F);f.onchange=e=>ibPad(e.target);} // 65 → 65.0
 function initInbody(){ibF.box=$('ibIn');ibF.box.innerHTML=ibFormHtml('ib','인바디 측정 입력','');ibWire(ibF);$('ib_date').value=today();
   Object.keys(ibOp).forEach(id=>{const h=$(id).querySelector('h2'),t=h.firstElementChild,go=()=>{ibOp[id]=!ibIsOp(id);ibFoldShow();};
-    h.classList.add('ibfh');h.insertAdjacentHTML('beforeend','<span class="dxc">▾</span>');t.setAttribute('role','button');t.tabIndex=0;
+    h.classList.add('cfh');h.insertAdjacentHTML('beforeend','<span class="dxc">▾</span>');t.setAttribute('role','button');t.tabIndex=0;
     h.onclick=e=>{if(!e.target.closest('.ibph,.icb'))go();};t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});}
 /* 카드 접기(측정 입력·종합 평가·측정 이력): 제목 줄을 눌러 펼침. null = 처음 상태(접힘, 기록이 하나도 없으면 입력만 펼침), 접어도 적던 값은 남음 */
 const ibOp={ibIn:null,ibEvC:null,ibHsC:null},ibIsOp=id=>ibOp[id]==null?id==='ibIn'&&!DB.inbody.length:ibOp[id];
@@ -3724,7 +3722,7 @@ const HELP={
  log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> → 운동명 입력 또는 ▼로 선택 (지난 기록 자동 입력)','지난 운동을 다시 할 때 : <b>운동 이력</b> → 그날의 [기록으로] 누름 → 오늘 입력 칸에 자동 입력','지난 날짜를 고르면 그날은 요약만 표시, 목록 · 수정 · 삭제는 [운동 이력에서 보기] 누름<br>날이 바뀌면 자동으로 오늘 날짜로 돌아옴 (입력 중이거나 운동 중이면 유지)','무게 · 회수 · 세트 확인, 다르면 수정<br><b style="color:var(--warn)">주황색 칸</b> : 이번에 올릴 무게나 회수 (목표는 세트 위에 표시)','한 세트 끝날 때마다 완료({box}) 체크','[모두 저장] 누름 (체크했으면 <b>체크한 세트만</b> 저장)','운동 시간도 재려면 [{play}운동 시작] → [{stop}운동 종료] (저장까지 한 번에)<br>운동 종료를 안 눌러도 30분 동안 입력이 없으면 마지막 입력 기준으로 시간 자동 계산 · 저장']},
  rest:{t:'휴식 타이머',l:['세트 완료({box}) 체크 → 휴식 시간 자동 시작','직접 시작 : 화면 아래 시계({clock}) 누름','시간 조절 : [−15] [+15] 누름','알람 방식 : 종({bell}) 누름 → 소리 · 진동({vib}) · 끔({belloff}) 전환','타이머 끄기 : 정지({stop}) 누름','휴대폰 화면이 꺼지면 소리가 안 날 수 있음']},
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
- mark:{t:'루틴 분석 보는 법',l:['<b>성장 · 정체 · 퇴보</b> : 최근 3주(또는 5회) 동안 상승 · 유지 · 하락','<b>3/7</b> : 세트/회수 충족 운동 3회 / 무게 올리기까지 필요한 연속 7회']},
+ mark:{t:'루틴 분석 보는 법',l:['[운동 패턴] · [최근 2주 진단]은 접혀 있음 → 제목을 누르면 펼침','<b>성장 · 정체 · 퇴보</b> : 최근 3주(또는 5회) 동안 상승 · 유지 · 하락','<b>3/7</b> : 세트/회수 충족 운동 3회 / 무게 올리기까지 필요한 연속 7회']},
  gym:{t:'추천 종목 바꾸기',l:['<b>운동 방법</b> : 없는 종목은 [내 종목 등록{plus}] 누름','<b>운동 방법</b> : 지금 하는 종목에 체크({chk})','<b>설정</b> : ‘루틴에 체크한 종목만’ 켜기 → 체크한 종목만 추천','<b>설정</b> : 일부 종목 별도 세팅 → 그 종목만 회수 · 세트를 다르게 유지<br>(무게에서 ‘유지’를 고르면 무게도 올리지 않음)']},
  ib:{t:'인바디 기록하기',l:['<b>인바디</b> → [인바디 측정 입력] 눌러 펼침 (종합 평가 · 측정 이력도 제목을 누르면 펼침) → 측정일과 결과지 숫자 입력 → 저장({save}) 누름 (없는 값은 빈 칸)','결과지 사진 : 카메라({camera}) 누름 → 숫자 자동 입력 → 확인 후 저장<br>다시 보기 : 측정 이력의 카메라 누름 (휴대폰은 파란 날짜 누름)','같은 날 나눠 입력하면 하나로 합침 (예 : 체중 · 허리둘레 먼저)','성별 · 키는 지난번 값이 자동 입력, 바뀌었으면 수정','BMI · 인바디점수를 비워 두면 앱이 계산','<b>종합 평가</b> : 체지방률 목표까지 줄일 지방 · 늘릴 근육 표시<br>유산소 제안은 [적용]을 눌러야 반영','체지방률 목표 변경 : <b>설정</b> → 근력 목표','신호등 : 최근 수치가 우수 · 적정 · 주의 · 벗어남 중 어디인지 표시 (권장은 키 · 성별로 계산)','지표를 누르면 권장 · 우수 범위와 큰 그래프 표시<br>그래프의 숫자는 최고 · 최저 · 최근 값, 색은 신호등과 같음','고치기 · 삭제 : 측정 이력의 수정({edit}) 누름 → 줄 아래에서 바로 수정 → 저장({save}) 누름']},
  back:{t:'백업하기',l:['서버에 저장, 매일 자동 백업 (최근 7일치)','기록이 사라졌을 때 : <b>설정</b> → 데이터 관리 → [서버 백업에서 되살리기] 누름','따로 보관할 때 : [백업 파일 내보내기] 누름']},
