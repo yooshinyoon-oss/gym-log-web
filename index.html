@@ -385,7 +385,7 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel
   #ibEv{word-break:keep-all}.ibet{display:block;font-size:15px;margin:0 0 6px}.ibeb{margin:0 0 8px;padding-left:16px;font-size:13.5px;line-height:1.55}.ibeg,.ibea{display:flex;align-items:baseline;gap:10px;font-size:13.5px;line-height:1.5;margin-top:4px}.ibet+.ibeg{margin:0 0 8px}.ibeg>.muted,.ibea>.muted{flex:none;font-size:12.5px}.ibea{align-items:center;border-top:1px solid var(--linem);margin-top:10px;padding-top:10px}.ibea .btn{margin-left:auto;flex:none}
   .ibtr .icb{width:auto!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important}@media (min-width:761px){.ibw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}.ibtop,.ibf{display:contents}}@media (max-width:380px){.ibx input{font-size:13px!important;letter-spacing:-.04em;padding-right:27px!important}.ibx [id$="_bmi"],.ibx [id$="_bmr"]{padding-right:33px!important}}
   .ibx [id$="_bmi"]+i{font-size:9.5px;letter-spacing:-.05em;right:5px}
-  .ibfh{cursor:pointer;user-select:none}.ibfh .dxc{color:var(--sub);font-size:14px;font-weight:400;margin-left:4px;transition:transform .15s}#ibIn.shut .dxc{transform:rotate(-90deg)}#ibIn.shut .ibfh{margin-bottom:0}#ibIn.shut :is(.ibph,.icb,.ibw,.ibrow){display:none!important} /* 인바디 입력 카드 접기 */
+  .ibfh{cursor:pointer;user-select:none}.ibfh>span:first-child{margin-right:auto}.ibfh .dxc{color:var(--sub);font-size:14px;font-weight:400;transition:transform .15s}.shut>.ibfh .dxc{transform:rotate(-90deg)}.shut>.ibfh{margin-bottom:0}.shut>.ibfh~*,.shut>.ibfh .ibtr{display:none!important} /* 인바디 카드 접기 (측정 입력·종합 평가·측정 이력) */
   .ibtop .icb{min-width:26px;width:26px;flex:none}
   .ibrow .ibmsg{flex:1;min-width:0;font-size:12px;color:var(--sub);font-weight:400} /* 다른 안내 문구와 같은 글자 */
   .ibrow img{height:56px;width:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
@@ -730,7 +730,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     <h2 class="ibkh"><span>주요 지표 변화</span><span id="ibLg" class="iblg"></span></h2><p class="muted ibks">지표 눌러 상세 보기</p>
     <div id="ibKpi"></div>
   </div>
-  <div class="card"><h2>측정 이력</h2><div id="ibTable"></div></div>
+  <div class="card" id="ibHsC"><h2 class="dayh"><span>측정 이력</span></h2><div id="ibTable"></div></div>
 </section>
 
 <!-- ④ 루틴 분석 -->
@@ -1981,14 +1981,13 @@ function ibFormHtml(p,title,btns){const fn=`ibOf('${p}')`;
     <div class="ibrow"><img class="ibpv" alt="올린 사진" hidden onclick="ibShow(this.src)"><span class="ibmsg muted" aria-live="polite"></span></div>`;} // 이름 옆에 칸 · 단위는 칸 안 오른쪽
 const ibOf=p=>p==='ib'?ibF:ibE;
 function ibWire(F){const f=F.box.querySelector('.ibf');f.oninput=()=>ibEst(F);f.onchange=e=>ibPad(e.target);} // 65 → 65.0
-function initInbody(){ibF.box=$('ibIn');ibF.box.innerHTML=ibFormHtml('ib','인바디 측정 입력','<span class="dxc">▾</span>');ibWire(ibF);$('ib_date').value=today();
-  const h=ibF.box.querySelector('h2'),t=h.firstElementChild;h.classList.add('ibfh');t.setAttribute('role','button');t.tabIndex=0;
-  h.onclick=e=>{if(!e.target.closest('.ibph,.icb'))ibFold();};t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ibFold();}};}
-/* 입력 카드 접기: 제목 줄을 눌러 펼침. null = 자동(기록이 있으면 접힘, 없으면 펼침), 접어도 적던 값은 남음 */
-let ibInOp=null;
-const ibIsOp=()=>ibInOp==null?!DB.inbody.length:ibInOp;
-function ibFold(){ibInOp=!ibIsOp();ibFoldShow();}
-function ibFoldShow(){const o=ibIsOp();ibF.box.classList.toggle('shut',!o);ibF.box.querySelector('h2>span').setAttribute('aria-expanded',o);}
+function initInbody(){ibF.box=$('ibIn');ibF.box.innerHTML=ibFormHtml('ib','인바디 측정 입력','');ibWire(ibF);$('ib_date').value=today();
+  Object.keys(ibOp).forEach(id=>{const h=$(id).querySelector('h2'),t=h.firstElementChild,go=()=>{ibOp[id]=!ibIsOp(id);ibFoldShow();};
+    h.classList.add('ibfh');h.insertAdjacentHTML('beforeend','<span class="dxc">▾</span>');t.setAttribute('role','button');t.tabIndex=0;
+    h.onclick=e=>{if(!e.target.closest('.ibph,.icb'))go();};t.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});}
+/* 카드 접기(측정 입력·종합 평가·측정 이력): 제목 줄을 눌러 펼침. null = 처음 상태(접힘, 기록이 하나도 없으면 입력만 펼침), 접어도 적던 값은 남음 */
+const ibOp={ibIn:null,ibEvC:null,ibHsC:null},ibIsOp=id=>ibOp[id]==null?id==='ibIn'&&!DB.inbody.length:ibOp[id];
+function ibFoldShow(){Object.keys(ibOp).forEach(id=>{const o=ibIsOp(id);$(id).classList.toggle('shut',!o);$(id).querySelector('h2>span').setAttribute('aria-expanded',o);});}
 /* 키(m)²: 그 기록의 키 → 그날까지 가장 가까운 키(없으면 그 뒤 첫 키) → 지난 기록의 체중÷BMI. 키는 기록마다 저장(나이 들며 바뀔 수 있음) */
 function ibH2(r){if(r.ht>0)return (r.ht/100)**2;const d=r.date||today(),S=DB.inbody.slice().sort((a,b)=>a.date.localeCompare(b.date)),near=T=>T.filter(x=>x.date<=d).pop()||T.find(x=>x.date>d),H=near(S.filter(x=>x.ht>0));
   if(H)return (H.ht/100)**2;const p=near(S.filter(x=>x.weight>0&&x.bmi>0));return p?p.weight/p.bmi:0;}
@@ -2037,7 +2036,7 @@ async function saveInbody(F){if(!F)return;const Q=k=>ibQ(F,k);
   if(F.pend)r.photo={id:F.pend.id,url:F.pend.url};else if(prev&&prev.photo)r.photo=prev.photo; // 같은 날 다시 저장해도 사진 유지
   DB.inbody=DB.inbody.filter(x=>x.date!==r.date&&x.id!==r.id);DB.inbody.push(r);save();
   if(old){ibE=null;toast('저장됨');}
-  else{IB.forEach(([k])=>Q(k).value='');Q('date').value=today();ibHtFill(true);F.pend=null;F.box.querySelector('.ibpv').hidden=true;ibMsg(F,'');ibInOp=null;toast('저장됨'+(r.photo?' (결과지 사진 포함)':''));}
+  else{IB.forEach(([k])=>Q(k).value='');Q('date').value=today();ibHtFill(true);F.pend=null;F.box.querySelector('.ibpv').hidden=true;ibMsg(F,'');ibOp.ibIn=null;toast('저장됨'+(r.photo?' (결과지 사진 포함)':''));}
   renderBody();
 }
 /* 결과지 사진: 줄여서 서버(파일 저장소)에 올리고, 가능하면 Claude가 사진에서 수치를 읽어 입력칸을 채움 */
@@ -3727,7 +3726,7 @@ const HELP={
  edit:{t:'기록 고치기·지우기',l:['<b>운동 이력</b> → 날짜별 → 고칠 기록을 <b>길게</b> 누름 → 수정({edit}) 또는 삭제({del}) 누름','종목별 → 종목마다 무게 변화 확인']},
  mark:{t:'루틴 분석 보는 법',l:['<b>성장 · 정체 · 퇴보</b> : 최근 3주(또는 5회) 동안 상승 · 유지 · 하락','<b>3/7</b> : 세트/회수 충족 운동 3회 / 무게 올리기까지 필요한 연속 7회']},
  gym:{t:'추천 종목 바꾸기',l:['<b>운동 방법</b> : 없는 종목은 [내 종목 등록{plus}] 누름','<b>운동 방법</b> : 지금 하는 종목에 체크({chk})','<b>설정</b> : ‘루틴에 체크한 종목만’ 켜기 → 체크한 종목만 추천','<b>설정</b> : 일부 종목 별도 세팅 → 그 종목만 회수 · 세트를 다르게 유지<br>(무게에서 ‘유지’를 고르면 무게도 올리지 않음)']},
- ib:{t:'인바디 기록하기',l:['<b>인바디</b> → [인바디 측정 입력] 눌러 펼침 → 측정일과 결과지 숫자 입력 → 저장({save}) 누름 (없는 값은 빈 칸)','결과지 사진 : 카메라({camera}) 누름 → 숫자 자동 입력 → 확인 후 저장<br>다시 보기 : 측정 이력의 카메라 누름 (휴대폰은 파란 날짜 누름)','같은 날 나눠 입력하면 하나로 합침 (예 : 체중 · 허리둘레 먼저)','성별 · 키는 지난번 값이 자동 입력, 바뀌었으면 수정','BMI · 인바디점수를 비워 두면 앱이 계산','<b>종합 평가</b> : 체지방률 목표까지 줄일 지방 · 늘릴 근육 표시<br>유산소 제안은 [적용]을 눌러야 반영','체지방률 목표 변경 : <b>설정</b> → 근력 목표','신호등 : 최근 수치가 우수 · 적정 · 주의 · 벗어남 중 어디인지 표시 (권장은 키 · 성별로 계산)','지표를 누르면 권장 · 우수 범위와 큰 그래프 표시<br>그래프의 숫자는 최고 · 최저 · 최근 값, 색은 신호등과 같음','고치기 · 삭제 : 측정 이력의 수정({edit}) 누름 → 줄 아래에서 바로 수정 → 저장({save}) 누름']},
+ ib:{t:'인바디 기록하기',l:['<b>인바디</b> → [인바디 측정 입력] 눌러 펼침 (종합 평가 · 측정 이력도 제목을 누르면 펼침) → 측정일과 결과지 숫자 입력 → 저장({save}) 누름 (없는 값은 빈 칸)','결과지 사진 : 카메라({camera}) 누름 → 숫자 자동 입력 → 확인 후 저장<br>다시 보기 : 측정 이력의 카메라 누름 (휴대폰은 파란 날짜 누름)','같은 날 나눠 입력하면 하나로 합침 (예 : 체중 · 허리둘레 먼저)','성별 · 키는 지난번 값이 자동 입력, 바뀌었으면 수정','BMI · 인바디점수를 비워 두면 앱이 계산','<b>종합 평가</b> : 체지방률 목표까지 줄일 지방 · 늘릴 근육 표시<br>유산소 제안은 [적용]을 눌러야 반영','체지방률 목표 변경 : <b>설정</b> → 근력 목표','신호등 : 최근 수치가 우수 · 적정 · 주의 · 벗어남 중 어디인지 표시 (권장은 키 · 성별로 계산)','지표를 누르면 권장 · 우수 범위와 큰 그래프 표시<br>그래프의 숫자는 최고 · 최저 · 최근 값, 색은 신호등과 같음','고치기 · 삭제 : 측정 이력의 수정({edit}) 누름 → 줄 아래에서 바로 수정 → 저장({save}) 누름']},
  back:{t:'백업하기',l:['서버에 저장, 매일 자동 백업 (최근 7일치)','기록이 사라졌을 때 : <b>설정</b> → 데이터 관리 → [서버 백업에서 되살리기] 누름','따로 보관할 때 : [백업 파일 내보내기] 누름']},
  faq:{t:'자주 묻는 질문',l:['<b>새 화면이 안 보임</b> → 앱을 완전히 닫고 다시 열기','<b>휴대폰과 PC 기록이 다름</b> → 인터넷 연결 확인 후 새로고침','<b>입력한 숫자와 다르게 보임</b> → 운동 무게 · 분은 반올림해 정수로 표시, 저장은 입력한 값 그대로 (47.5 → 48)<br>인바디 체중은 소수점 1자리로 표시','<b>탭 순서 변경</b> → 탭을 길게 눌러 이동 (<b>설정</b>에서 원복)']}};
 const hTx=x=>x.replace(/\[([^\]]+)\]/g,'<span class="hbt">$1</span>').replace(/\(?\{(\w+)\}\)?/g,(m,k)=>m[0]==='('?`<span class="hib">${ic(k)}</span>`:ic(k));
