@@ -1676,9 +1676,8 @@ const wHeadTable=(l,first)=>`<table class="wt whd">${CG}${wHead(l,first)}</table
 function renderToday(){calcPRS();
   const d=$('wDate').value||today(),l=DB.workouts.filter(w=>w.date===d);
   const S=l.filter(w=>!isCardio(w)),C=l.filter(isCardio),cm=C.reduce((a,w)=>a+(w.min||0),0),ck=C.reduce((a,w)=>a+(distKm(w)||0),0);
-  const tg=autoTargets(l);
-  $('todaySum').textContent=(tg.length?`[${tg.join(' + ')}]`:'')+(S.length?`${tg.length?' · ':''}근력 ${nEx(S)}종목 ${S.reduce((a,w)=>a+w.sets.length,0)}세트`:'')
-    +(C.length?` · 유산소 ${mint(cm)}분${ck?` ${fmt(ck)}km`:''}`:'');
+  $('todaySum').textContent=(S.length?`근력 ${nEx(S)}종목 ${S.reduce((a,w)=>a+w.sets.length,0)}세트`:'')
+    +(C.length?`${S.length?' · ':''}유산소 ${mint(cm)}분${ck?` ${fmt(ck)}km`:''}`:'');
   $('recTitle').innerHTML=(d===today()?'오늘 기록':`${d.slice(5).replace('-','/')} (${dow(d)}) 기록`)+(l.length&&d>=today()?' <span class="muted">종목 눌러 수정</span>':'');
   if(l.length&&d<today()){ // 지난 날짜: 목록 대신 요약 한 줄 (목록·수정·삭제는 운동 이력에서)
     $('todayAct').innerHTML=`<button type="button" class="lnk" onclick="goHist('${d}')">운동 이력에서 보기 ›</button>`;$('todayList').innerHTML='';return;}
