@@ -524,6 +524,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
 .prefg h2{margin:0}.prefg .swr{justify-self:end;margin:0}.prefg .seg{margin:0} /* 자동/라이트·켜기/끄기 같은 선택 버튼도 앱 전체 30px */
 .rcr{display:grid;grid-template-columns:40px 88px minmax(0,1fr) 88px minmax(0,1fr) 88px;align-items:center;margin:4px 0}.rcr label:nth-of-type(2){grid-column:4}.rcr label:nth-of-type(3){grid-column:6}.rcr .rg{font-size:12px;color:var(--sub)}.rcr label{display:flex;flex-direction:row;align-items:center;gap:2px;font-size:13px;color:var(--txt);white-space:nowrap;min-width:0}.rcr .gdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mc);flex:none}.rcr .rnm{width:2em;flex:none}#set .rcr select{width:50px;padding:0 2px;font-size:13px}.cgr{display:grid;grid-template-columns:minmax(0,1fr) 38px 70px 40px 44px 24px;gap:3px;align-items:center;margin-top:4px}#set .cgr input,#set .cgr select{min-width:0;width:100%;padding:3px 2px;font-size:13px}.cgr>small{grid-column:1/-1;margin:-1px 0 3px 2px}
 .cgv{display:flex;align-items:center;gap:3px;min-width:0}.cgv input{flex:1}.cgv small{font-size:10.5px;color:var(--sub);width:26px;flex:none}.cgr .btn{padding:0;height:30px;min-width:0;width:100%;text-align:center}.cgh{font-size:12px;color:var(--sub);margin-top:0}
+.legr{display:flex;align-items:center;gap:8px;min-height:32px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;white-space:nowrap}.legr .muted{margin-left:auto;font-size:12px}.legr .swt{margin:0}.legr .sgadd[hidden]{display:none}
 .cgr input{text-align:right;padding-right:6px!important}.cgh>span:nth-child(2),.cgh>span:nth-child(4){text-align:right;padding-right:6px}.cgh>span:nth-child(3){text-align:right;padding-right:35px}
 .vt th{font-weight:500!important;font-size:11px!important;line-height:17px!important} /* 루틴 분석 표 칸 제목 = 운동 기록 제목과 같은 기준 (11px · 500 · 17px · 아래 1.5px 선) */
 .vt:not(.vf) th{border-bottom:0!important;box-shadow:inset 0 -1.5px 0 var(--line2)}.vt.vf .vh1 th{border-bottom:0!important}.vt.vf .vh1 th:nth-child(2),.vt.vf .vh1 th:nth-child(3){background-image:linear-gradient(var(--line2),var(--line2))!important;background-size:calc(100% - 6px) 1.5px!important;background-repeat:no-repeat!important;padding-bottom:2px!important}.vt.vf .vh1 th:nth-child(2){background-position:left bottom!important}.vt.vf .vh1 th:nth-child(3){background-position:right bottom!important}.vt.vf .vh2 th,.vt.vf .vh1 th[rowspan]{border-bottom:0!important;box-shadow:inset 0 -1.5px 0 var(--line2)}
@@ -753,7 +754,7 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
   <div class="card" id="sgCard">
     <h2 style="display:flex;align-items:center;gap:8px">목표 설정<small class="muted sgnt">(유산소는 아래 목표)</small><span id="sgBtn" style="margin-left:auto;display:flex;gap:4px"></span></h2>
     <fieldset id="sgBox" class="sgbox" disabled>
-    <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px">운동 시간<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap">하루 합계 <b id="tmSum" class="tmsum" aria-live="polite"></b></span></h3>
+    <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px">운동 시간<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap">하루 합계 <b id="tmSum" class="tmsum" aria-live="polite"></b><span id="tmLeg"></span></span></h3>
     <div class="tmg">
       <div class="tmr"><span class="tml">① 근력운동 전</span><div class="tmm"><span class="tms">스트레칭</span><select id="sPre" aria-label="근력운동 전 스트레칭 시간" onchange="renderTime()"><option value="0">0분</option><option value="5">5분</option><option value="10">10분</option><option value="15">15분</option></select><span id="tmPreC" class="tmc"></span></div><span id="tmPre" class="r tmn"></span></div>
       <div class="tmr"><span class="tml">② 근력운동</span><div class="tmm"><select id="sStr" aria-label="근력운동 시간" onchange="renderTime()"><option value="10">10분</option><option value="15">15분</option><option value="20">20분</option><option value="25">25분</option><option value="30">30분</option><option value="35">35분</option><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="55">55분</option><option value="60">60분</option><option value="65">65분</option><option value="70">70분</option><option value="75">75분</option><option value="80">80분</option><option value="85">85분</option><option value="90">90분</option><option value="95">95분</option><option value="100">100분</option><option value="105">105분</option><option value="110">110분</option><option value="115">115분</option><option value="120">120분</option></select></div><span id="tmStr" class="r tmn"></span></div>
@@ -762,6 +763,8 @@ input.tgo{background:color-mix(in srgb,var(--warn) 22%,var(--field))!important;b
     <h3 class="sgh" style="display:flex;align-items:center;gap:8px;white-space:nowrap">유산소 목표<span class="muted" id="carSum" style="margin-left:auto;font-weight:400;font-size:12px"></span><button class="btn sm icb sgadd" data-ic="plus" title="유산소 종목 추가" aria-label="유산소 종목 추가" onclick="cgAdd()"></button></h3>
     <div class="cgr cgh"><span>종목</span><span>분</span><span>속도</span><span>경사</span><span>순서</span><span></span></div>
     <div id="carList"></div>
+    <div class="legr"><span>하체 날은 따로</span><span class="muted" id="legSum"></span><button class="btn sm icb sgadd" id="legAdd" data-ic="plus" title="하체 날 유산소 종목 추가" aria-label="하체 날 유산소 종목 추가" onclick="cgAdd(1)" hidden></button><label class="swt" title="하체 운동하는 날의 유산소를 따로 정함"><input type="checkbox" id="legSw" aria-label="하체 날은 유산소 따로" onchange="setLeg(this.checked)"><i aria-hidden="true"></i></label></div>
+    <div id="legList"></div>
     <h3 class="sgh" style="display:flex;align-items:baseline;gap:8px;white-space:nowrap">근력 목표<span class="muted" style="margin-left:auto;font-weight:400;font-size:12px;white-space:nowrap;letter-spacing:-.03em">점진적 과부하(이중 진행법) : 회수 증가 → 중량 증가</span></h3>
     <div class="sgg"> <!-- 이름(고정 폭) + 같은 크기 상자 · 휴대폰도 한 줄에 둘 -->
       <label class="sgf"><span>목표</span><select id="sGoal" onchange="restFill(this.value)"><option value="muscle">근비대</option><option value="fat">체지방</option><option value="strength">근력</option><option value="health">건강</option></select></label>
@@ -943,7 +946,7 @@ function setSync(t,c){const e=document.getElementById('sync');if(e){e.textConten
 /* 사용자가 직접 지우거나 다른 달로 옮긴 기록 id — 이것 말고는 서버 기록이 저장 중에 빠지지 않게 지킴 */
 const delIntent=new Set();
 /* 목표 설정 카드: [수정] 중에는 바꾼 값을 이 기기 화면에만 쓰고, [저장] 전까지 서버·기기 저장에는 수정 전 값(SG0)을 씀 */
-let SG0=null;const SGK=['goal','split','days','strMin','carMin','dayMin','stPre','stPost','ss','ssRest','rest','setN','repTop','upN','fatG','exOv','keep','recov','cardio','gear','myEx','gymOnly','doing'];
+let SG0=null;const SGK=['goal','split','days','strMin','carMin','dayMin','stPre','stPost','ss','ssRest','rest','setN','repTop','upN','fatG','exOv','keep','recov','cardio','legCar','cardioLeg','gear','myEx','gymOnly','doing'];
 const sgPick=o=>{const r={};SGK.forEach(k=>{if(o&&o[k]!==undefined)r[k]=clone(o[k]);});return r;};
 const sgShown=s=>{const o=Object.assign({},s||{});if(!SG0)return o;SGK.forEach(k=>delete o[k]);return Object.assign(o,sgPick(SG0));};
 function toDocs(d){ // 서버 문서로 분할: settings / inbody / 월별(m-YYYY-MM)
@@ -2148,19 +2151,20 @@ function ibEval(L){
   const t=thin?'근육 늘리기 우선':over?(dm<0?'근육을 지키며 지방 줄이기':pb>hi?'지방 줄이기 우선':'적정 → 목표까지 지방 줄이기'):pb>hi?'목표 달성 : 적정보다는 높음':pb<lo?'지방이 적은 편 → 충분한 식사 필요':dm<0?'근육 지키기 우선':df>=1&&df>dm?'적정 : 지방 증가 주의':cmp&&df<=0&&dm>0?'좋아지는 중':cmp?'적정 유지 중':'적정 범위';
   return {z,t,b,cut:over&&!thin,goal:gl.join('<br>'),fem,gap:Math.round((new Date(today())-new Date(z.date))/864e5)};}
 const IB_ADD=10,IB_CMAX=60; // 유산소 제안: 하루 +10분, 합계 60분까지만
-const cgSum=C=>C.reduce((a,c)=>a+(+c.min||0),0);
 function renderEval(L){const E=ibEval(L),c=$('ibEvC');c.hidden=!E;if(!E)return;
   $('ibEvD').innerHTML=`${innerWidth>640?E.z.date.slice(2):ibYm(E.z.date)} · ${E.fem?'여성':'남성'} 기준`;
-  const done=DB.settings.ibAdj===E.z.id,can=E.cut&&cgSum(cardioGoals())+IB_ADD<=IB_CMAX;
+  const done=DB.settings.ibAdj===E.z.id,can=E.cut&&cgMin(cardioGoals())+IB_ADD<=IB_CMAX;
   $('ibEv').innerHTML=`<b class="ibet">${E.t}</b>${E.goal?`<div class="ibeg"><span class="muted">목표</span><span>${E.goal}</span></div>`:''}<ul class="ibeb">${E.b.map(x=>`<li>${x}</li>`).join('')}</ul>`
     +(E.gap>=30?`<div class="ibeg"><span class="muted">확인</span><span class="ibdue">측정 후 ${E.gap}일 지남 · 다시 측정 후 확인</span></div>`:'')
     +(E.cut&&done?`<div class="ibea"><span class="muted">제안</span><span>유산소 +${IB_ADD}분 적용됨 <span class="muted">· 설정의 유산소 목표에서 변경</span></span></div>`:can?`<div class="ibea"><span class="muted">제안</span><span>유산소 하루 +${IB_ADD}분</span><button class="btn sm" onclick="ibApply()">적용</button></div>`:'');}
 async function ibApply(){if(SG0)return toast('설정을 수정 중이에요. 먼저 저장하거나 닫아 주세요');
   const E=ibEval(DB.inbody.map(ibFill).sort((a,b)=>a.date.localeCompare(b.date)));if(!E||!E.cut||DB.settings.ibAdj===E.z.id)return;
-  const C=clone(cardioGoals()),post=C.filter(c=>!c.pre&&+c.min>0).sort((a,b)=>b.min-a.min)[0],day=cgSum(C)+(+tGoals().str||0)+(+stT().pre||0)+(+stT().post||0);let m;
+  const C=clone(cardioGoals()),post=C.filter(c=>!c.pre&&+c.min>0).sort((a,b)=>b.min-a.min)[0],day=cgMin(C)+(+tGoals().str||0)+(+stT().pre||0)+(+stT().post||0);let m;
   if(post){m=`${post.n} ${mint(post.min)}분 → ${mint(+post.min+IB_ADD)}분`;post.min=+post.min+IB_ADD;}
   else{const n=favCardio(false);m=`근력운동 후 ${n} ${IB_ADD}분 추가`;C.push({n,min:IB_ADD,v:cgUnit(n)==='레벨'?5:6,u:cgUnit(n),pre:0});}
-  if(!await ask(`${m}, 하루 운동 시간 ${mint(day)}분 → ${mint(day+IB_ADD)}분으로 바꿀까요?`,'적용'))return;
+  if(!await ask(`${m}, 하루 운동 시간 ${mint(day)}분 → ${mint(day+IB_ADD)}분으로 바꿀까요?${legOn()?' 하체 날 유산소도 같이 늘림 (60분까지).':''}`,'적용'))return;
+  const G=clone(cardioLeg()),gp=legOn()&&cgMin(G)+IB_ADD<=IB_CMAX&&G.filter(c=>!c.pre&&+c.min>0).sort((a,b)=>b.min-a.min)[0];
+  if(gp){gp.min=+gp.min+IB_ADD;setS({cardioLeg:G});} // 하체 날을 따로 정했으면 그쪽 유산소도 같이 늘림
   setS({ibAdj:E.z.id});cgSave(C);renderBody();toast('유산소 목표에 적용됨');}
 /* 지표 신호등: 최근 수치로만 판단. 권장 범위는 키·성별로 계산 (원칙/4-인바디.md)
    골격근량·기초대사량은 표준 지방 뺀 몸무게(남 BMI 22·체지방 15%, 여 21·23%)의 ±10%, 골격근 비율은 어림한 값 */
@@ -2382,22 +2386,35 @@ function cardioGoals(){const s=DB.settings;if(Array.isArray(s.cardio))return s.c
   const l=DB.workouts.filter(w=>isCardio(w)&&w.name===RUN_NAME&&w.min&&distKm(w)).sort((a,b)=>b.date.localeCompare(a.date))[0];
   const v=l?Math.round(distKm(l)/l.min*60*2)/2:9;
   return [{n:RUN_NAME,min:5,v,u:'km/h',pre:1},{n:RUN_NAME,min:15,v,u:'km/h',pre:0}];}
+/* 하체 날은 따로: legCar(켬) · cardioLeg(하체 날 목록, 꺼도 남겨 둠). 하체 날 = 분할에 하체가 들어 있고 하체 종목이 있는 날 */
+const legOn=()=>!!DB.settings.legCar;
+const cardioLeg=()=>Array.isArray(DB.settings.cardioLeg)?DB.settings.cardioLeg:cardioGoals();
+const cgList=leg=>leg?cardioLeg():cardioGoals();
+const cgMin=C=>C.reduce((a,c)=>a+(+c.min||0),0);
+function isLegDay(d){if(!legOn())return false;const P=WKP[d];if(P)return !!P.leg;
+  if(!DB.workouts.some(w=>w.date===d&&w.muscle==='하체'))return false;const M=splitModel(),i=M.cls(dayVec(d));return i>=0&&M.types[i].includes('하체');}
+function legPlan(P){ // 하체 날 계획의 유산소를 하체 날 목록으로 바꿈 (근력 계획은 그대로)
+  if(P.recov)return;P.leg=(P.tm||[]).includes('하체')&&P.items.some(x=>mBase((ssMus(x.n)||[''])[0])==='하체');if(!P.leg||!legOn())return;
+  const C=cardioLeg(),w=cgMin(C.filter(c=>c.pre)),a=cgMin(C.filter(c=>!c.pre)),df=w+a-(P.wmin||0)-P.cmin;
+  P.cl=C;P.wmin=w;P.cmin=a;P.est=Math.round(P.est+df);P.base=Math.round(P.base+df);}
+function setLeg(on){setS(on&&!Array.isArray(DB.settings.cardioLeg)?{legCar:true,cardioLeg:clone(cardioGoals())}:{legCar:on});save();renderCardio();renderWeek();}
 const cgKm=c=>c.u==='km/h'&&+c.v>0&&+c.min>0?c.v*c.min/60:0;
-function renderCardio(){const el=$('carList');if(!el)return;const C=cardioGoals(),names=Object.keys(CARDIO).filter(n=>n!=='Incline Walking');
-  const dV=1,dG=C.some(c=>+c.g%1)?1:0; // 표 숫자 기준: 칸마다 소수점 자리 맞춤
-  el.innerHTML=C.map((c,i)=>{const k=cgKm(c),nm=names.includes(c.n)?names:[c.n,...names];
-    return `<div class="cgr"><select onchange="cgSet(${i},'n',this.value)">${nm.map(n=>`<option${n===c.n?' selected':''}>${esc(n)}</option>`).join('')}</select>`
-      +`<input type="number" min="1" max="120" class="mn" ${wAt(c.min)} onchange="cgSet(${i},'min',this.value)">`
-      +`<span class="cgv"><input type="number" min="0" step="0.5" inputmode="decimal" value="${c.u==='없음'||!+c.v?'':(+c.v).toFixed(dV)}" placeholder="–" onchange="cgSet(${i},'v',this.value)"><small>${cgUnit(c.n)==='레벨'?'Lv':'km/h'}</small></span>`
-      +(cgUnit(c.n)==='레벨'?`<input disabled placeholder="–">`:`<input type="number" min="0" max="30" step="0.5" inputmode="decimal" value="${+c.g?(+c.g).toFixed(dG):''}" placeholder="–" onchange="cgSet(${i},'g',this.value)">`)
-      +`<select onchange="cgSet(${i},'pre',this.value)"><option value="1"${c.pre?' selected':''}>전</option><option value="0"${c.pre?'':' selected'}>후</option></select>`
-      +`<button class="btn sm sec icb" title="삭제" aria-label="삭제" onclick="cgDel(${i})">${ic('del')}</button>`
+function renderCardio(){const el=$('carList');if(!el)return;const on=legOn(),LC=on?cardioLeg():[],C=cardioGoals(),names=Object.keys(CARDIO).filter(n=>n!=='Incline Walking');
+  const dV=1,dG=[...C,...LC].some(c=>+c.g%1)?1:0; // 표 숫자 기준: 칸마다 소수점 자리 맞춤
+  const rows=(C,L)=>C.map((c,i)=>{const k=cgKm(c),nm=names.includes(c.n)?names:[c.n,...names];
+    return `<div class="cgr"><select onchange="cgSet(${i},'n',this.value,${L})">${nm.map(n=>`<option${n===c.n?' selected':''}>${esc(n)}</option>`).join('')}</select>`
+      +`<input type="number" min="1" max="120" class="mn" ${wAt(c.min)} onchange="cgSet(${i},'min',this.value,${L})">`
+      +`<span class="cgv"><input type="number" min="0" step="0.5" inputmode="decimal" value="${c.u==='없음'||!+c.v?'':(+c.v).toFixed(dV)}" placeholder="–" onchange="cgSet(${i},'v',this.value,${L})"><small>${cgUnit(c.n)==='레벨'?'Lv':'km/h'}</small></span>`
+      +(cgUnit(c.n)==='레벨'?`<input disabled placeholder="–">`:`<input type="number" min="0" max="30" step="0.5" inputmode="decimal" value="${+c.g?(+c.g).toFixed(dG):''}" placeholder="–" onchange="cgSet(${i},'g',this.value,${L})">`)
+      +`<select onchange="cgSet(${i},'pre',this.value,${L})"><option value="1"${c.pre?' selected':''}>전</option><option value="0"${c.pre?'':' selected'}>후</option></select>`
+      +`<button class="btn sm sec icb" title="삭제" aria-label="삭제" onclick="cgDel(${i},${L})">${ic('del')}</button>`
       +(k?`<small class="muted">→ ${fmt(k,2)}km · ${paceStr(60/c.v)}</small>`:'')+`</div>`;}).join('')||'<p class="muted" style="margin:4px 0">없음 · 유산소 없이 근력만 구성</p>';
+  el.innerHTML=rows(C,0);$('legSw').checked=on;$('legList').innerHTML=on?rows(LC,1):'';$('legAdd').hidden=!on;$('legSum').textContent=on&&LC.length?`합계 ${mint(cgMin(LC))}분`:'';
   const T=C.reduce((a,c)=>a+(+c.min||0),0),K=C.reduce((a,c)=>a+cgKm(c),0);$('carSum').textContent=C.length?`합계 ${mint(T)}분${K?` · ${fmt(K,2)}km`:''}`:'';renderTime();}
 /* 운동 시간: 운동 전(유산소 '전' + 스트레칭) · 근력 · 운동 후(유산소 '후' + 스트레칭). 유산소는 '유산소 목표'의 값을 보여주기만 함 */
 function renderTime(){if(!$('tmSum'))return;const C=cardioGoals().filter(c=>+c.min>0),L=p=>C.filter(c=>!!c.pre===p),m=l=>l.reduce((a,c)=>a+ +c.min,0),tx=l=>l.map(c=>`${c.n} ${mint(c.min)}분`).join(' + ');
   const v=[m(L(true))+ +$('sPre').value,+$('sStr').value,m(L(false))+ +$('sPost').value];
-  const a=tx(L(true)),b=tx(L(false));$('tmPreC').textContent=a?'+ '+a:'';$('tmPostC').textContent=b?b+' +':''; /* 운동 전: 스트레칭이 맨 처음, 운동 후: 스트레칭이 맨 마지막 */['tmPre','tmStr','tmPost'].forEach((id,i)=>$(id).textContent=mint(v[i])+'분');$('tmSum').textContent=mint(v[0]+v[1]+v[2])+'분';}
+  const a=tx(L(true)),b=tx(L(false));$('tmPreC').textContent=a?'+ '+a:'';$('tmPostC').textContent=b?b+' +':''; /* 운동 전: 스트레칭이 맨 처음, 운동 후: 스트레칭이 맨 마지막 */['tmPre','tmStr','tmPost'].forEach((id,i)=>$(id).textContent=mint(v[i])+'분');const s=v[0]+v[1]+v[2],g=legOn()?s-cgMin(C)+cgMin(cardioLeg()):s;$('tmSum').textContent=mint(s)+'분';$('tmLeg').textContent=g===s?'':` · 하체 날 ${mint(g)}분`;}
 /* 회복 일수 (부위별, 설정에 저장) · 기본: 상체 1일 · 하체 2일 · 복근 0일 */
 const RECOV_DEF={'가슴':1,'등':1,'어깨':1,'이두':1,'삼두':1,'하체':2,'복근':0};
 const recDays=m=>{const v=((DB.settings||{}).recov||{})[m];return v==null?(RECOV_DEF[m]||0):+v;};
@@ -2405,12 +2422,12 @@ function renderRecov(){const el=$('recList');if(!el)return;
   const G=[['밀기',['가슴','어깨','삼두']],['당기기',['등','이두']],['기타',['하체','복근']]];
   el.innerHTML=G.map(([g,ms])=>`<div class="rcr"><span class="rg">${g}</span>${ms.map(m=>`<label><span class="gdot" style="--mc:${MCOL[m]}"></span><span class="rnm">${m}</span><select onchange="rcSet('${m}',+this.value)">${[0,1,2,3].map(v=>`<option value="${v}"${recDays(m)===v?' selected':''}>${v}일</option>`).join('')}</select></label>`).join('')}</div>`).join('');}
 function rcSet(m,v){const R=Object.assign({},(DB.settings||{}).recov||{});R[m]=v;setS({recov:R});save();renderRecov();renderWeek();}
-function cgSave(C){setS({cardio:C,carMin:C.reduce((a,c)=>a+(+c.min||0),0)});save();renderCardio();renderWeek();}
-function cgSet(i,k,v){const C=clone(cardioGoals()),c=C[i];if(!c)return;
-  if(k==='n'){c.n=v;c.u=cgUnit(v);if(c.u==='레벨')delete c.g;}else if(k==='pre')c.pre=v==='1'?1:0;
-  else{c[k]=Math.max(0,Math.min(k==='min'?120:k==='g'?30:99,+v||0));if(k==='v')c.u=+c[k]?cgUnit(c.n):'없음';}cgSave(C);}
-function cgAdd(){const C=clone(cardioGoals()),n=favCardio(false);C.push({n,min:10,v:cgUnit(n)==='레벨'?5:6,u:cgUnit(n),pre:0});cgSave(C);}
-function cgDel(i){const C=clone(cardioGoals());C.splice(i,1);cgSave(C);}
+function cgSave(C,leg){setS(leg?{cardioLeg:C}:{cardio:C,carMin:C.reduce((a,c)=>a+(+c.min||0),0)});save();renderCardio();renderWeek();}
+function cgSet(i,k,v,leg){const C=clone(cgList(leg)),c=C[i];if(!c)return;
+  if(k==='n'){c.n=v;c.u=cgUnit(v);if(c.u==='레벨')delete c.g;else if(v==='Walking'&&+c.v>7)c.v=6;}else if(k==='pre')c.pre=v==='1'?1:0;
+  else{c[k]=Math.max(0,Math.min(k==='min'?120:k==='g'?30:99,+v||0));if(k==='v')c.u=+c[k]?cgUnit(c.n):'없음';}cgSave(C,leg);}
+function cgAdd(leg){const C=clone(cgList(leg)),n=favCardio(false);C.push({n,min:10,v:cgUnit(n)==='레벨'?5:6,u:cgUnit(n),pre:0});cgSave(C,leg);}
+function cgDel(i,leg){const C=clone(cgList(leg));C.splice(i,1);cgSave(C,leg);}
 /* 세트·횟수 목표: 기본값 + 종목별 예외 (DB.settings.exOv = {종목:{s,r}}) */
 const repBot=t=>Math.max(3,Math.round(t*2/3)); // 목표 15 → 10~15, 12 → 8~12
 function exMap(){const s=DB.settings,k=s.keep,L=Array.isArray(k)?Object.fromEntries(k.map(n=>[n,{}])):(k||{}),M={};
@@ -3011,8 +3028,8 @@ function dayParts(d){const l=DB.workouts.filter(w=>w.date===d),S=l.filter(w=>!is
   if(r&&(!S.length||r>car+5)){const str=S.length?r-car:0;return {str,car,tot:Math.max(r,car),real:true};} // 예전 자동 기록처럼 유산소보다 짧게 잰 시간은 믿지 않고 예상값 사용
   const str=S.length?Math.round(S.reduce((a,w)=>a+setCnt(w),0)*perSet()+nEx(S)*SW):0;return {str,car,tot:str+car,real:false};}
 // 날짜별 목표: sg(근력)·cg(유산소)는 그날만 바꾼 값 (문자열로 저장해 0분도 보관)
-const strGoal=d=>{const o=dInfo(d);if(o.sg!==undefined)return +o.sg;if(o.goal)return Math.max(10,o.goal-5-carGoal(d));return tGoals().str;}; // 주말도 같은 목표
-const carGoal=d=>{const o=dInfo(d);return o.cg!==undefined?+o.cg:tGoals().car;};
+const strGoal=d=>{const o=dInfo(d);if(o.sg!==undefined)return +o.sg;if(o.goal)return Math.max(10,o.goal-5-(o.cg!==undefined?+o.cg:tGoals().car));return tGoals().str;}; // 주말도 같은 목표
+const carGoal=d=>{const o=dInfo(d);return o.cg!==undefined?+o.cg:isLegDay(d)?cgMin(cardioLeg()):tGoals().car;};
 const dayGoal=d=>dInfo(d).goal||(strGoal(d)||carGoal(d)?strGoal(d)+carGoal(d)+stT().sum:0);
 const WKOPEN=new Set(); // 주간 루틴에서 펼친 완료일
 function toggleWkDay(d){WKOPEN.has(d)?WKOPEN.delete(d):WKOPEN.add(d);renderWeek();}
@@ -3488,6 +3505,7 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
     const dl=`${dow(d)} ${md(d)}`;if(x.stall&&!st[x.n])st[x.n]=dl;if(!st['@'+x.n])st['@'+x.n]=dl;}));
   Object.values(WP).forEach(P=>(P.cut||[]).forEach(n=>st['cut:'+n]=1));
   Object.keys(WP).forEach(d=>{if(!WP[d].recov)use[d]=new Set(WP[d].items.map(x=>mBase((ssMus(x.n)||[''])[0])).filter(Boolean));}); // 다음 주 회복 일수는 최종 종목으로 계산
+  Object.values(WP).forEach(legPlan); // 하체 날 유산소 따로
   return {days,c,sl,recDay,planTi,WP,TW,st,use};};
   const B0=build(days0,null,null),B1=build(days0.map(d=>addDays(d,7)),B0.c,B0.use),B=B0; // 루틴 카드 = 이번 주 + 아래 다음 주(접힘) · 주당 세트수·정체 표 = 늘 이번 주
   WKP=Object.assign({},B0.WP,B1.WP); // 달력·기록으로 불러오기는 두 주 계획을 함께 씀
@@ -3538,10 +3556,10 @@ function renderWeek(){const el=$('wkPlan');if(!el)return;
     if(op){days=nd;sl=B1.sl;recDay=B1.recDay;planTi=B1.planTi;cur=B1.c;h+='<div class="nwk">';runDays();h+='</div>';}}
   const PS=Object.values(WKP).filter(P=>!P.recov),tE=PS.reduce((a,P)=>a+P.est,0),tB=PS.reduce((a,P)=>a+P.base,0);
   const li=x=>`<li>${x}</li>`,ul=x=>`<ul style="margin:2px 0 6px;padding-left:18px">${x}</ul>`;
-  const goal=`<div class="muted" style="margin:-6px 0 8px;line-height:1.6">${ul(li(`방식 : ${M.types.length}분할(${M.types.length===3&&['가슴','등','하체'].every(m=>M.types.some(t=>t[0]===m))?'밀기/당기기/하체':M.types.map(t=>t.filter(m=>m!=='복근').join('·')).join(' / ')})`)+li(`주별 : ${nWk}일, 부위당 2회↑, ${VLO}세트↑`)+li(`일별 : ${mint(T.str+T.car+stT().sum)}분 (근력 ${mint(T.str)}, 유산소 ${mint(T.car)}${stT().sum?`, 스트레칭 ${stT().sum}`:''})`)+li('밀기 : 당기기 = 1.3 이하 : 1'))}</div>`;
+  const goal=`<div class="muted" style="margin:-6px 0 8px;line-height:1.6">${ul(li(`방식 : ${M.types.length}분할(${M.types.length===3&&['가슴','등','하체'].every(m=>M.types.some(t=>t[0]===m))?'밀기/당기기/하체':M.types.map(t=>t.filter(m=>m!=='복근').join('·')).join(' / ')})`)+li(`주별 : ${nWk}일, 부위당 2회↑, ${VLO}세트↑`)+li(`일별 : ${mint(T.str+T.car+stT().sum)}분 (근력 ${mint(T.str)}, 유산소 ${mint(T.car)}${stT().sum?`, 스트레칭 ${stT().sum}`:''})${legOn()&&cgMin(cardioLeg())!==T.car?` · 하체 날 ${mint(T.str+cgMin(cardioLeg())+stT().sum)}분`:''}`)+li('밀기 : 당기기 = 1.3 이하 : 1'))}</div>`;
   el.innerHTML=goal+h;if(/^r:/.test(editG||'')||/^r:/.test(actG||''))wireEdit(); // 끝난 날 줄을 고치는 중이면 입력칸 연결
   renderPat();} // 2주 패턴의 오늘·남은 평일 칸은 이 계획(WKP)을 씀
-function loadPlan(d,ti){const M=splitModel();ti=ti==='R'?'R':+ti;const P=WKP[d]||(ti==='R'?null:dayPlan(M,ti,strGoal(d),carGoal(d),analyze(4),d));if(!P)return;
+function loadPlan(d,ti){const M=splitModel();ti=ti==='R'?'R':+ti;let P=WKP[d];if(!P&&ti!=='R'){P=dayPlan(M,ti,strGoal(d),carGoal(d),analyze(4),d);P.tm=M.types[ti];legPlan(P);}if(!P)return;
   const IT=[];P.items.forEach(x=>{if(x.ab==='b')return;IT.push(x);const b=x.ab==='a'&&P.items.find(y=>y.g===x.g&&y.ab==='b');if(b)IT.push(b);}); // 루틴 카드와 같은 순서 (슈퍼세트 짝은 바로 뒤)
   P.items.forEach(x=>{if(!IT.includes(x))IT.push(x);});
   const recs=IT.map(x=>{const l=lastOf(x.n);
@@ -3712,7 +3730,7 @@ function restoreDraft(){const x=LS('gymlog.draft');if(!x||!((x.L||[]).length||(x
 /* ===== 사용 가이드 ===== t=제목, o=번호 순서, l=줄 목록, n=맨 밑 주석, s=[작은 제목, 줄 목록] · 글 안의 {edit}=아이콘, [글자]=버튼 모양 (버튼 이름이 바뀌면 여기도 고치기) */
 let HICO=[['plus','추가'],['minus','세트 지우기'],['edit','수정'],['del','삭제'],['save','저장'],['x','취소 (저장 안 함)'],['paste','다른 날 기록 붙여넣기'],['clock','휴식 타이머 시작'],['bell','알람 방식 변경'],['box','완료 체크'],['bolt','슈퍼세트 짝'],['up','위로 이동'],['close','닫기 (접기)'],['cal','날짜 선택'],['book','운동 방법 보기'],['camera','사진 등록'],['🏆','최고 기록']]; // 맨 위 '아이콘 설명' [아이콘, 뜻] · 두 개씩 짝 (휴대폰 2칸, PC 4칸)
 const HELP={
- start:{t:'처음 시작하기',o:1,l:['<b>설정</b> → 목표 설정의 수정({edit}) 누름','운동 시간 · 유산소 목표 · 근력 목표 · 회복 일수 확인','저장({save}) 누름 → 루틴 추천에 바로 반영'],n:'※ 운동 시간 : ① 근력운동 전 → ② 근력운동 → ③ 근력운동 후 순서<br>Walking · Running 시간은 유산소 목표에서 변경'},
+ start:{t:'처음 시작하기',o:1,l:['<b>설정</b> → 목표 설정의 수정({edit}) 누름','운동 시간 · 유산소 목표 · 근력 목표 · 회복 일수 확인','저장({save}) 누름 → 루틴 추천에 바로 반영'],n:'※ 운동 시간 : ① 근력운동 전 → ② 근력운동 → ③ 근력운동 후 순서<br>Walking · Running 시간은 유산소 목표에서 변경<br>하체 운동하는 날만 다른 유산소를 하려면 유산소 목표의 [하체 날은 따로] 켬'},
  plan:{t:'추천 루틴 쓰기',o:1,l:['<b>루틴 분석</b> → 아래쪽 이번 주 루틴 확인','원하는 날의 [기록으로] 누름 → <b>운동 기록</b>에 종목 자동 입력','안 할 종목은 삭제({del}) 누름, 운동하면서 세트마다 완료({box}) 체크','쉬는 날은 [휴식] 누름 → 그날 운동은 뒤의 빈 날로 이동'],n:'※ 추천 루틴을 쓰지 않고 직접 기록도 가능 (3. 운동 기록하기 참고)',
   s:['추천 원리',['<b>시간</b> : ‘운동 시간’의 ② 근력운동 시간을 넘지 않게 종목과 세트를 채움','<b>양</b> : 부위마다 일주일에 10~20세트, 모자라면 많은 부위에서 덜어 고르게 맞추고 ‘주당 세트수’ 아래에 채우는 방법을 제언','<b>회복</b> : 같은 부위는 회복 일수만큼 쉰 뒤 다시 추천','<b>균형</b> : 밀기와 당기기를 1.3 : 1 이하로 맞춤 (10세트 채우기가 먼저)','<b>증량</b> : 회수를 먼저 늘리고, 세트/회수 충족 운동이 정한 횟수만큼 연속되면 무게를 올림','<b>점검</b> : 최근 3주(또는 5회) 1RM · 볼륨으로 성장 · 정체 · 퇴보 판단']]},
  log:{t:'운동 기록하기',o:1,l:['<b>운동 기록</b> → 운동명 입력 또는 ▼로 선택 (지난 기록 자동 입력)','지난 운동을 다시 할 때 : <b>운동 이력</b> → 그날의 [기록으로] 누름 → 오늘 입력 칸에 자동 입력','지난 날짜를 고르면 그날은 요약만 표시, 목록 · 수정 · 삭제는 [운동 이력에서 보기] 누름<br>날이 바뀌면 자동으로 오늘 날짜로 돌아옴 (입력 중이거나 운동 중이면 유지)','무게 · 회수 · 세트 확인, 다르면 수정<br><b style="color:var(--warn)">주황색 칸</b> : 이번에 올릴 무게나 회수 (목표는 세트 위에 표시)','한 세트 끝날 때마다 완료({box}) 체크','[모두 저장] 누름 (체크했으면 <b>체크한 세트만</b> 저장)','운동 시간도 재려면 [{play}운동 시작] → [{stop}운동 종료] (저장까지 한 번에)<br>운동 종료를 안 눌러도 30분 동안 입력이 없으면 마지막 입력 기준으로 시간 자동 계산 · 저장']},
